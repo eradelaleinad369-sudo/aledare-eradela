@@ -70,7 +70,7 @@ html = f'''<!doctype html>
     </figure>
   </section>
   <section class="wrap section" id="work" aria-labelledby="work-title">
-    <div class="section-head"><div><p class="kicker mono">01 / Selected work</p><h2 id="work-title">Work that<br><span>speaks.</span></h2></div><p>Concept demos for agentic systems, automation and retrieval.</p></div>
+    <div class="section-head"><div><p class="kicker mono">01 / Selected work</p><h2 id="work-title">Work that<br><span>speaks.</span></h2></div><p><span data-count="{len(c['projects'])}">{len(c['projects'])}</span> demo concepts for agentic systems, automation and retrieval.</p></div>
     <div class="filters" aria-label="Filter work" hidden>{filters}</div>
     <div class="projects">{''.join(cards)}</div>
   </section>

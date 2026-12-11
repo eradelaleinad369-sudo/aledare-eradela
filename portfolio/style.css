@@ -132,7 +132,7 @@ blockquote{margin:0;padding:24px;background:linear-gradient(130deg,#651820,#2410
 .contact{background:radial-gradient(ellipse at right bottom,#3e151a,transparent 70%)}
 .footer{flex-wrap:wrap}
 .footer-wordmark{width:100%;font:700 min(19vw,240px)/.9 var(--display);text-transform:uppercase;text-align:center;color:transparent;-webkit-text-stroke:1px #94555a;margin-top:16px}
-.prebuild main,.prebuild footer{opacity:0}
+.prebuild .header-inner,.prebuild main,.prebuild footer{opacity:0}
 .showbar{position:fixed;bottom:max(15px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:15;width:max-content;max-width:calc(100% - 22px);min-height:42px;padding:4px 9px 4px 13px;border:1px solid #4a4147;border-radius:18px;background:#171319ed;backdrop-filter:blur(16px);box-shadow:0 8px 26px #0009}
 .showbar.is-running{min-width:min(450px,calc(100% - 22px))}
 .show-status{display:flex;align-items:center;gap:7px}

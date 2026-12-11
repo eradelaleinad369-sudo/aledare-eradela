@@ -51,13 +51,13 @@
   }
 
   function measure() {
-    const selector = '.b,[data-build],main h2,main h3,main p,main a,main summary,main li,main button,.footer-wordmark';
+    const selector = '.b,[data-build],main h2,main h3,main p,main a,main img,main video,main summary,main li,main button,.header a,footer a,.footer-wordmark';
     return [...document.querySelectorAll(selector)]
       .filter((item) => !hasAtomicAncestor(item, selector))
       .map((item, order) => {
         const rect = item.getBoundingClientRect();
         return { item, order, x: rect.left + scrollX, y: rect.top + scrollY, w: rect.width, h: rect.height,
-          effect: item.dataset.effect || item.dataset.build || (item.hasAttribute('data-container') ? 'container' : 'text') };
+          effect: item.dataset.effect || item.dataset.build || (item.hasAttribute('data-container') ? 'container' : item.matches('img,video') ? 'image' : 'text') };
       })
       .filter(({ w, h }) => w > 0 && h > 0)
       .sort((a, b) => Math.floor(a.y / 60) - Math.floor(b.y / 60) || a.order - b.order);
@@ -112,7 +112,7 @@
     if (max > .92) {
       const factor = .92 / max;
       layers.forEach((layer) => { layer.begin *= factor; layer.end *= factor; });
-      actors.forEach((actor) => { actor.arrival *= factor; });
+      actors.forEach((actor) => { actor.arrival = Math.min(actor.arrival, actor.jobs[0]?.layer.begin ?? .91); });
     }
   }
 
@@ -142,7 +142,8 @@
   function drawActor(actor, time, state) {
     const { cursor, outline, trails, jobs } = actor;
     const index = jobs.findIndex(({ layer }) => layer.end >= time);
-    const show = time >= actor.arrival;
+    const age = time - actor.arrival;
+    const show = age >= 0;
     cursor.hidden = !show;
     outline.hidden = true;
     if (!show) return;
@@ -151,7 +152,8 @@
     let y;
     if (time >= .92) {
       const exit = ease((time - .92) / .08);
-      x = Math.min(innerWidth - 110, actor.x) + exit * innerWidth;
+      const startX = Math.max(0, Math.min(innerWidth - 90, actor.x));
+      x = startX + (innerWidth + 48 - startX) * exit;
       y = scrollY + Math.min(innerHeight * .64, 420) - exit * innerHeight * .8;
       cursor.style.opacity = 1 - exit;
       trails.forEach((trail, offset) => {
@@ -163,7 +165,7 @@
       const frontier = state.layers.find(({ end }) => end >= time) ?? state.layers.at(-1);
       x = innerWidth * (.19 + names.indexOf(cursor.lastElementChild.textContent.split(' ')[0]) * .047) + Math.sin(time * 90 + actor.arrival * 60) * 22;
       y = frontier.y - (time < .08 ? 26 : 52) + Math.cos(x) * 16;
-      if (time < .035) x = -45 + (x + 45) * ease(time / .035);
+
     } else {
       const { layer, fromX, fromY } = jobs[index];
       const phase = limit((time - layer.begin) / (layer.end - layer.begin));
@@ -178,8 +180,15 @@
       outline.style.width = `${layer.w + 4}px`;
       outline.style.height = `${layer.h + 4}px`;
       outline.style.opacity = Math.min(1, (1 - phase) * 10);
-      outline.firstElementChild.textContent = `${layer.item.localName} · ${Math.round(layer.w)} × ${Math.round(layer.h)}`;
+      const kind = layer.item.classList[0];
+      const label = kind && kind !== 'b' ? `${layer.item.localName}.${kind}` : layer.item.localName;
+      outline.firstElementChild.textContent = `${label} · ${Math.round(layer.w)} × ${Math.round(layer.h)}`;
       outline.lastElementChild.style.transform = `scaleX(${phase})`;
+    }
+    if (time < .92) {
+      const entrance = ease(age * state.duration / 420);
+      x = -82 + (x + 82) * entrance;
+      y -= Math.sin(entrance * Math.PI) * 34;
     }
     cursor.style.transform = `translate3d(${Math.min(x, time >= .92 ? x : innerWidth - 70)}px,${y}px,0)`;
   }
@@ -203,6 +212,7 @@
     const label = `${active} agents · ${complete}/${state.layers.length} layers`;
     if (status.textContent !== label) status.textContent = label;
     progress.style.transform = `scaleX(${time})`;
+    rulers.style.opacity = .68 * (1 - limit((time - .92) / .08));
     for (const mark of state.marks) mark.style.opacity = 1 - limit(time * 9);
     if (state.touring) {
       const frontier = state.layers.find(({ done }) => !done) ?? state.layers.at(-1);
@@ -230,6 +240,34 @@
     tour.setAttribute('aria-pressed', String(run.touring));
   }
 
+  const counter = $('[data-count]');
+  const total = Number(counter.dataset.count);
+  let countFrame = 0;
+  const watchCount = new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting || motion.matches || document.hidden || countFrame) {
+      if (!entry.isIntersecting) resetCount();
+      return;
+    }
+    const started = performance.now();
+    const advance = (now) => {
+      if (run || motion.matches || document.hidden) {
+        resetCount();
+        return;
+      }
+      const value = ease((now - started) / 680);
+      counter.textContent = Math.round(total * value);
+      countFrame = value < 1 ? requestAnimationFrame(advance) : 0;
+      if (value === 1) watchCount.disconnect();
+    };
+    countFrame = requestAnimationFrame(advance);
+  });
+
+  function resetCount() {
+    cancelAnimationFrame(countFrame);
+    countFrame = 0;
+    counter.textContent = total;
+  }
+
   function finish(action) {
     document.documentElement.classList.remove('prebuild');
     if (preparing) {
@@ -249,18 +287,22 @@
     swatches.replaceChildren();
     bar.classList.remove('is-running');
     stage.hidden = rulers.hidden = true;
+    rulers.style.removeProperty('opacity');
     progress.style.removeProperty('transform');
     const restoreFocus = [pause, skip, tour, speed].includes(document.activeElement);
     tour.hidden = speed.hidden = pause.hidden = skip.hidden = true;
     replay.hidden = false;
     status.textContent = action === 'complete'
-      ? `Simulation · ${state.actors.length} agents · ${(state.duration / 1000).toFixed(1)}s timeline`
+      ? `Simulation · Rebuilt by ${state.actors.length} agents in ${(state.duration / 1000).toFixed(1)}s`
       : 'Build simulation';
+    if (action === 'complete' && !motion.matches) watchCount.observe(counter);
     if (restoreFocus && !motion.matches) replay.focus({ preventScroll: true });
   }
 
   function start(extended) {
     if (motion.matches || bypass || run) return;
+    watchCount.disconnect();
+    resetCount();
     setFilter('All');
     document.documentElement.classList.remove('prebuild');
     const layers = measure();
@@ -311,7 +353,7 @@
     const autoplay = preparing && !document.hidden && !location.hash && scrollY === 0 && performance.now() - started < 850;
     if (autoplay) {
       preparing = false;
-      start(false);
+      start(!mobile.matches);
     } else if (!run) {
       finish();
     }
@@ -337,7 +379,10 @@
   });
   tour.addEventListener('click', () => setTouring(!run?.touring));
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) stopClock();
+    if (document.hidden) {
+      stopClock();
+      resetCount();
+    }
     else schedule();
   });
   document.addEventListener('keydown', (event) => {
@@ -346,12 +391,14 @@
   });
   for (const event of ['wheel', 'touchstart']) window.addEventListener(event, () => setTouring(false), { passive: true });
   document.addEventListener('focusin', (event) => {
-    if (run && event.target.closest('main,footer')) finish();
+    if (run && event.target.closest('main,footer,.header')) finish();
   });
   window.addEventListener('scroll', updateNav, { passive: true });
   window.addEventListener('hashchange', () => finish());
   window.addEventListener('resize', () => finish());
   motion.addEventListener('change', () => {
+    watchCount.disconnect();
+    resetCount();
     finish();
     bar.hidden = motion.matches || bypass;
   });
