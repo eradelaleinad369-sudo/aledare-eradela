@@ -163,3 +163,13 @@ blockquote{margin:0;padding:24px;background:linear-gradient(130deg,#651820,#2410
 body{position:relative}
 .diagram{width:100%;min-height:0}
 .footer{padding-bottom:85px}
+.hero::before{content:"";position:absolute;z-index:-1;inset:0;pointer-events:none;background:radial-gradient(ellipse at 52% 43%,#58131865,transparent 66%)}
+.hero-backdrop{opacity:.80}
+.selection{background:color-mix(in srgb,var(--agent) 12%,transparent);box-shadow:0 0 12px color-mix(in srgb,var(--agent) 42%,transparent),inset 0 0 9px color-mix(in srgb,var(--agent) 15%,transparent)}
+.selection::before,.selection::after{background:#f4f1ec;box-shadow:0 0 5px var(--agent)}
+.selection{background-image:linear-gradient(#f4f1ec,#f4f1ec),linear-gradient(#f4f1ec,#f4f1ec);background-size:4px 4px;background-position:right top,left bottom;background-repeat:no-repeat}
+.selection small{border-radius:3px 3px 0 0;box-shadow:0 0 8px color-mix(in srgb,var(--agent) 35%,transparent)}
+.selection.label-below small{top:auto;bottom:-16px;border-radius:0 0 3px 3px}
+.avatar span{border-radius:10px;padding-inline:7px;box-shadow:0 0 9px color-mix(in srgb,var(--agent) 34%,transparent)}
+.rulers span:first-child{background-image:repeating-linear-gradient(90deg,#b18188 0 1px,transparent 1px 50px),repeating-linear-gradient(90deg,#77565e 0 1px,transparent 1px 10px);background-size:auto 10px,auto 5px;background-repeat:repeat-x}
+.rulers span:last-child{background-image:repeating-linear-gradient(#b18188 0 1px,transparent 1px 50px),repeating-linear-gradient(#77565e 0 1px,transparent 1px 10px);background-size:9px auto,5px auto;background-repeat:repeat-y}

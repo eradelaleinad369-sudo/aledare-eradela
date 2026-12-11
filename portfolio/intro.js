@@ -15,6 +15,16 @@
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const mobile = matchMedia('(max-width: 700px)');
   const palette = ['#ff737c', '#86dcf8', '#aadf91', '#ffc577', '#d9a9ff', '#80ebcf'];
+  const desktopPhases = [
+    ['.header', .012, .037],
+    ['.hero-backdrop', .034, .112],
+    ['.hero', .106, .205],
+    ['#work', .246, .51],
+    ['#about', .53, .65],
+    ['#process', .67, .765],
+    ['#contact', .786, .854],
+    ['footer', .865, .878]
+  ];
   const names = ['Nova', 'Pixel', 'Echo', 'Orbit', 'Flux', 'Lumen', 'Atlas', 'Iris', 'Halo', 'Pico', 'Solis', 'Vega'];
   const bypass = new URLSearchParams(location.search).has('nobuild');
   const limit = (value) => Math.min(1, Math.max(0, value));
@@ -51,13 +61,13 @@
   }
 
   function measure() {
-    const selector = '.b,[data-build],main h2,main h3,main p,main a,main img,main video,main summary,main li,main button,.header a,footer a,.footer-wordmark';
+    const selector = '.header,.b,[data-build],main h2,main h3,main p,main a,main img,main video,main summary,main li,main button,.header a,footer a,.footer-wordmark';
     return [...document.querySelectorAll(selector)]
       .filter((item) => !hasAtomicAncestor(item, selector))
       .map((item, order) => {
         const rect = item.getBoundingClientRect();
         return { item, order, x: rect.left + scrollX, y: rect.top + scrollY, w: rect.width, h: rect.height,
-          effect: item.dataset.effect || item.dataset.build || (item.hasAttribute('data-container') ? 'container' : item.matches('img,video') ? 'image' : 'text') };
+          effect: item.matches('.header') ? 'frame' : item.dataset.effect || item.dataset.build || (item.hasAttribute('data-container') ? 'container' : item.matches('img,video') ? 'image' : 'text') };
       })
       .filter(({ w, h }) => w > 0 && h > 0)
       .sort((a, b) => Math.floor(a.y / 60) - Math.floor(b.y / 60) || a.order - b.order);
@@ -65,7 +75,7 @@
 
   function hasAtomicAncestor(item, selector) {
     for (let parent = item.parentElement; parent; parent = parent.parentElement) {
-      if (parent.matches(selector) && !parent.hasAttribute('data-container')) return true;
+      if (parent.matches(selector) && !parent.hasAttribute('data-container') && !parent.matches('.header')) return true;
     }
     return false;
   }
@@ -83,14 +93,29 @@
       element.hidden = true;
       stage.append(element);
     }
-    return { cursor, outline, trails, color, arrival, free: arrival, x: -40, y: 96 + index * 12, jobs: [] };
+    return { cursor, outline, trails, index, color, arrival, free: arrival, x: -40, y: 96 + index * 12, jobs: [] };
   }
 
   function plan(layers, actors, extended, duration) {
     const span = extended ? .30 : .23;
     const step = (extended ? .80 : .68) / layers.length;
+    const desktop = extended && !mobile.matches;
+    const phaseTimes = new Map();
+    if (desktop) {
+      for (const [selector, start, end] of desktopPhases) {
+        const group = layers.filter(({ item }) => !phaseTimes.has(item) && item.closest(selector));
+        let slot = 0;
+        const slots = group.map((layer, index) => {
+          // Cards in the same row start together so the grid visibly assembles in parallel.
+          const previous = group[index - 1];
+          if (index && !(layer.effect === 'container' && previous.effect === 'container' && Math.abs(layer.y - previous.y) < 12)) slot++;
+          return slot;
+        });
+        group.forEach(({ item }, index) => phaseTimes.set(item, start + (end - start) * slots[index] / Math.max(1, slot)));
+      }
+    }
     layers.forEach((layer, index) => {
-      const scheduled = .02 + index * step;
+      const scheduled = phaseTimes.get(layer.item) ?? .02 + index * step;
       const parent = layer.item.parentElement.closest('[data-container]');
       const start = Math.max(scheduled, layers.find((possible) => possible.item === parent)?.end ?? 0);
       const x = layer.x + Math.min(layer.w * .12, 43);
@@ -100,7 +125,9 @@
       const actor = pool.reduce((nearest, candidate) =>
         Math.hypot(candidate.x - x, candidate.y - y) < Math.hypot(nearest.x - x, nearest.y - y) ? candidate : nearest);
       const begin = Math.max(start, actor.free);
-      const length = extended ? Math.min(.11, span / Math.sqrt(1 + layers.length / 9)) : .075;
+      const length = desktop
+        ? ({ frame: .064, letter: .065, image: .066, container: .048 }[layer.effect] ?? .039)
+        : extended ? Math.min(.11, span / Math.sqrt(1 + layers.length / 9)) : .075;
       layer.begin = begin;
       layer.end = begin + length;
       actor.jobs.push({ layer, fromX: actor.x, fromY: actor.y, x, y });
@@ -118,6 +145,10 @@
 
   function reveal(layer, time) {
     const amount = ease((time - layer.begin - (layer.end - layer.begin) * .24) / ((layer.end - layer.begin) * .76));
+    if (layer.effect === 'frame') {
+      layer.done = amount === 1;
+      return;
+    }
     const style = layer.item.style;
     if (amount === 1) {
       if (!layer.done) {
@@ -164,7 +195,8 @@
     } else if (index < 0 || time < jobs[index].layer.begin - .025) {
       const frontier = state.layers.find(({ end }) => end >= time) ?? state.layers.at(-1);
       x = innerWidth * (.19 + names.indexOf(cursor.lastElementChild.textContent.split(' ')[0]) * .047) + Math.sin(time * 90 + actor.arrival * 60) * 22;
-      y = frontier.y - (time < .08 ? 26 : 52) + Math.cos(x) * 16;
+      const drift = (actor.index * 43 % 229) - 98;
+      y = frontier.y + drift + Math.cos(time * 83 + actor.index) * 22;
 
     } else {
       const { layer, fromX, fromY } = jobs[index];
@@ -176,10 +208,11 @@
       x = fromX + (targetX - fromX) * travel;
       y = fromY + (targetY - fromY) * travel - Math.sin(travel * Math.PI) * 36;
       outline.hidden = phase <= 0;
+      outline.classList.toggle('label-below', layer.y - scrollY < 24);
       outline.style.transform = `translate3d(${layer.x - 2}px,${layer.y - 2}px,0)`;
       outline.style.width = `${layer.w + 4}px`;
       outline.style.height = `${layer.h + 4}px`;
-      outline.style.opacity = Math.min(1, (1 - phase) * 10);
+      outline.style.opacity = Math.min(1, (1 - phase) * 7);
       const kind = layer.item.classList[0];
       const label = kind && kind !== 'b' ? `${layer.item.localName}.${kind}` : layer.item.localName;
       outline.firstElementChild.textContent = `${label} · ${Math.round(layer.w)} × ${Math.round(layer.h)}`;
@@ -213,10 +246,17 @@
     if (status.textContent !== label) status.textContent = label;
     progress.style.transform = `scaleX(${time})`;
     rulers.style.opacity = .68 * (1 - limit((time - .92) / .08));
-    for (const mark of state.marks) mark.style.opacity = 1 - limit(time * 9);
+    for (const mark of state.marks) mark.style.opacity = 1 - limit((time - .06) * 8);
     if (state.touring) {
       const frontier = state.layers.find(({ done }) => !done) ?? state.layers.at(-1);
-      const destination = Math.max(0, frontier.y - innerHeight * .3);
+      const work = $('#work');
+      const workTop = work.getBoundingClientRect().top + scrollY;
+      const headingTop = $('#work-title').getBoundingClientRect().top + scrollY;
+      const workFraming = Math.max(0, headingTop - innerHeight * .21);
+      const follow = Math.max(0, Math.max(frontier.y, time >= .285 ? workTop : 0) - innerHeight * .3);
+      const openingPan = workFraming * ease((time - .208) / .072);
+      const resumeFollow = ease((time - .336) / .045);
+      const destination = openingPan + (follow - openingPan) * resumeFollow;
       const distance = destination - scrollY;
       if (time < .92 && Math.abs(distance) > 2) window.scrollTo(0, scrollY + distance * Math.min(.22, delta / 140));
     }
@@ -312,7 +352,7 @@
     const actors = Array.from({ length: count }, (_, index) =>
       makeActor(index, index < initial ? 0 : Math.ceil((index - initial + 1) / 3) * 2000 / duration));
     plan(layers, actors, extended, duration);
-    const marks = [[.15, 80], [.42, 160], [.75, 112], [.91, 260]].map(([left, top]) => {
+    const marks = [[.08, 170], [.16, 95], [.23, 305], [.29, 660], [.42, 135], [.47, 495], [.60, 350], [.68, 635], [.75, 112], [.86, 440], [.91, 260], [.95, 125]].map(([left, top]) => {
       const mark = create('span', 'registration');
       mark.textContent = '+';
       mark.style.left = `${left * 100}%`;
