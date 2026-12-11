@@ -51,7 +51,7 @@ html = f'''<!doctype html>
 <a class="skip-link" href="#main">Skip to content</a>
 <header class="header"><div class="wrap header-inner">
   <a class="brand" href="#top"><span class="dot" aria-hidden="true"></span>{e(c['site'])}</a>
-  <nav aria-label="Main"><a href="#work">Work</a><a href="#about">About</a><a href="#process">Process</a><a href="#contact">Contact</a></nav><a class="button header-cta" href="mailto:{e(c['email'])}">Let’s talk ↗</a>
+  <nav aria-label="Main"><a href="#work">Work</a><a href="#about">About</a><a href="#process">Process</a><a href="#contact">Contact</a></nav><a class="button header-cta" href="mailto:{e(c['email'])}">Let’s talk <span class="arrow" aria-hidden="true">↗</span></a>
 </div></header>
 <main id="main" tabindex="-1">
   <section class="wrap hero" aria-labelledby="hero-title">
