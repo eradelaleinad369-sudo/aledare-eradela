@@ -22,7 +22,7 @@ experience = ''.join(f'<li>{e(item)}</li>' for item in c['experience'])
 experience = f'<section class="wrap section"><h2>Experience</h2><ul>{experience}</ul></section>' if experience else ''
 social = f'<a href="{e(c["instagram"])}">Instagram ↗</a>' if c['instagram'] else ''
 image = c['portrait'] or c['artwork']
-alt = f'Portrait of {name}' if c['portrait'] else 'Electric-blue orbital filaments and particles on a dark background'
+alt = f'Portrait of {name}' if c['portrait'] else 'Cobalt and cyan orbital filaments on a pale blue grid'
 label = name if c['portrait'] else 'Orbital study'
 letters = ''.join(f'<span class="b" data-effect="letter">{letter}</span>' for letter in 'PORTFOLIO')
 skills = ''.join(f'<li>{e(skill)}</li>' for skill in c['skills'])

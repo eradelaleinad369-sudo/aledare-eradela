@@ -15,16 +15,18 @@
   "whatsapp": "https://wa.me/2349063146551",
   "instagram": null,
   "portrait": null,
-  "artwork": "assets/orbit.webp",
+  "artwork": "assets/orbit-light.webp",
   "palette": {
-    "bg": "#080D16",
-    "surface": "#101827",
-    "accent": "#3B82F6",
-    "highlight": "#60A5FA",
-    "ink": "#F1F5F9",
-    "muted": "#94A3B8",
-    "line": "#1E293B",
-    "success": "#22C55E"
+    "bg": "#E1EFFF",
+    "secondary": "#EDF4FF",
+    "surface": "#F5FAFF",
+    "accent": "#1746CF",
+    "accent-hover": "#1238AB",
+    "ink": "#10234F",
+    "muted": "#526B91",
+    "line": "#C5D7EF",
+    "white": "#FFFFFF",
+    "success": "#16A34A"
   },
   "projects": [
     {
