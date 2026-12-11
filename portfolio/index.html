@@ -12,10 +12,19 @@
 <meta property="og:site_name" content="Aledare|Eradela">
 <meta name="twitter:card" content="summary">
 <link rel="icon" href="./assets/favicon.png">
+<style>
+:root{--bg:#09090b;--ink:#f4f1ec;--accent:#e5222d;--muted:#a2a1aa;--line:#24242c;}
+.prebuild { background: var(--bg); }
+.prebuild .header-inner, .prebuild main, .prebuild footer { opacity: 0; }
+</style>
+<script>
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches && !new URLSearchParams(location.search).has('nobuild')) {
+    document.documentElement.classList.add('prebuild');
+    history.scrollRestoration = 'manual';
+  }
+</script>
 <link rel="stylesheet" href="./style.css">
-<script>if (!matchMedia('(prefers-reduced-motion: reduce)').matches && !new URLSearchParams(location.search).has('nobuild') && !location.hash) { document.documentElement.classList.add('prebuild'); setTimeout(() => document.documentElement.classList.remove('prebuild'), 900); }</script>
-<script defer src="./intro.js"></script>
-<style>:root{--bg:#09090b;--ink:#f4f1ec;--accent:#e5222d;--muted:#a2a1aa;--line:#24242c;}</style>
+<script defer src="./intro.js" onerror="document.documentElement.classList.remove('prebuild')"></script>
 </head>
 <body id="top" data-first="7600" data-replay="32400">
 <a class="skip-link" href="#main">Skip to content</a>

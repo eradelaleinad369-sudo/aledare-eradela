@@ -31,7 +31,6 @@
   const ease = (value) => 1 - (1 - limit(value)) ** 3;
   const create = (tag, className) => Object.assign(document.createElement(tag), { className });
   let run;
-  let preparing = document.documentElement.classList.contains('prebuild');
 
   function setFilter(value) {
     for (const button of filters.querySelectorAll('button')) {
@@ -51,6 +50,7 @@
   });
 
   const nav = [...document.querySelectorAll('.header nav a')];
+  const content = [...document.querySelectorAll('.header,main,footer')];
   function updateNav() {
     const sections = nav.map((link) => $(link.hash));
     const current = sections.findLastIndex((section) => section.getBoundingClientRect().top <= 160);
@@ -65,12 +65,31 @@
     return [...document.querySelectorAll(selector)]
       .filter((item) => !hasAtomicAncestor(item, selector))
       .map((item, order) => {
-        const rect = item.getBoundingClientRect();
-        return { item, order, x: rect.left + scrollX, y: rect.top + scrollY, w: rect.width, h: rect.height,
+        return { item, order, ...boxFor(item),
           effect: item.matches('.header') ? 'frame' : item.dataset.effect || item.dataset.build || (item.hasAttribute('data-container') ? 'container' : item.matches('img,video') ? 'image' : 'text') };
       })
       .filter(({ w, h }) => w > 0 && h > 0)
       .sort((a, b) => Math.floor(a.y / 60) - Math.floor(b.y / 60) || a.order - b.order);
+  }
+
+  function boxFor(item) {
+    const transform = item.style.transform;
+    if (transform) item.style.removeProperty('transform');
+    const rect = item.getBoundingClientRect();
+    if (transform) item.style.transform = transform;
+    return {
+      x: rect.left + scrollX, y: rect.top + scrollY,
+      w: rect.width, h: rect.height
+    };
+  }
+
+  function updateGeometry() {
+    if (!run) return;
+    for (const layer of run.layers) {
+      Object.assign(layer, boxFor(layer.item));
+      // Sticky navigation was measured at the document origin.
+      if (layer.item.closest('.header')) layer.y -= scrollY;
+    }
   }
 
   function hasAtomicAncestor(item, selector) {
@@ -220,8 +239,10 @@
     }
     if (time < .92) {
       const entrance = ease(age * state.duration / 420);
-      x = -82 + (x + 82) * entrance;
-      y -= Math.sin(entrance * Math.PI) * 34;
+      const entranceX = actor.arrival === 0 ? 9 + (actor.index % 4) * 22 : -82;
+      const entranceY = actor.arrival === 0 ? 82 + actor.index * Math.min(47, innerHeight / 20) : y;
+      x = entranceX + (x - entranceX) * entrance;
+      y = entranceY + (y - entranceY) * entrance - Math.sin(entrance * Math.PI) * 34;
     }
     cursor.style.transform = `translate3d(${Math.min(x, time >= .92 ? x : innerWidth - 70)}px,${y}px,0)`;
   }
@@ -310,16 +331,11 @@
 
   function finish(action) {
     document.documentElement.classList.remove('prebuild');
-    if (preparing) {
-      preparing = false;
-      skip.hidden = true;
-      replay.hidden = false;
-      if (document.activeElement === skip) replay.focus({ preventScroll: true });
-    }
     if (!run) return;
     const state = run;
     stopClock();
     run = undefined;
+    for (const region of content) region.inert = false;
     for (const { item } of state.layers) {
       for (const property of ['opacity', 'clip-path', 'transform', 'filter']) item.style.removeProperty(property);
     }
@@ -344,7 +360,7 @@
     watchCount.disconnect();
     resetCount();
     setFilter('All');
-    document.documentElement.classList.remove('prebuild');
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
     const layers = measure();
     const duration = Number(document.body.dataset[extended ? 'replay' : 'first']);
     const count = mobile.matches ? (extended ? 8 : 4) : (extended ? 30 : 12);
@@ -368,8 +384,11 @@
     status.textContent = `${initial} agents · 0/${layers.length} layers`;
     run = { layers, actors, marks, duration, elapsed: 0, frame: 0, last: null, paused: false, speed: 1 };
     setTouring(extended);
+    for (const region of content) region.inert = true;
     for (const layer of layers) reveal(layer, 0);
+    for (const actor of actors) drawActor(actor, 0, run);
     stage.hidden = rulers.hidden = false;
+    document.documentElement.classList.remove('prebuild');
     speed.hidden = pause.hidden = skip.hidden = false;
     tour.hidden = mobile.matches;
     const moveFocus = document.activeElement === replay;
@@ -383,26 +402,12 @@
   }
 
   bar.hidden = motion.matches || bypass;
-  skip.hidden = !preparing;
-  replay.hidden = preparing;
   const image = $('.art-frame img');
-  const ready = Promise.allSettled([document.fonts.ready, image.decode()]);
-  const started = performance.now();
-  ready.then(() => {
-    if (!image.naturalWidth) image.hidden = true;
-    const autoplay = preparing && !document.hidden && !location.hash && scrollY === 0 && performance.now() - started < 850;
-    if (autoplay) {
-      preparing = false;
-      start(!mobile.matches);
-    } else if (!run) {
-      finish();
-    }
-  });
-  replay.addEventListener('click', async () => {
-    await ready;
-    window.scrollTo(0, 0);
-    start(true);
-  });
+  image.addEventListener('error', () => { image.hidden = true; }, { once: true });
+  if (image.complete && !image.naturalWidth) image.hidden = true;
+  document.fonts.ready.then(updateGeometry);
+
+  replay.addEventListener('click', () => start(true));
   skip.addEventListener('click', () => finish('skip'));
   pause.addEventListener('click', () => {
     if (!run) return;
@@ -430,17 +435,16 @@
     if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '].includes(event.key)) setTouring(false);
   });
   for (const event of ['wheel', 'touchstart']) window.addEventListener(event, () => setTouring(false), { passive: true });
-  document.addEventListener('focusin', (event) => {
-    if (run && event.target.closest('main,footer,.header')) finish();
-  });
+  $('.skip-link').addEventListener('click', () => finish('skip'));
   window.addEventListener('scroll', updateNav, { passive: true });
-  window.addEventListener('hashchange', () => finish());
-  window.addEventListener('resize', () => finish());
+  window.addEventListener('resize', updateGeometry);
   motion.addEventListener('change', () => {
     watchCount.disconnect();
     resetCount();
     finish();
     bar.hidden = motion.matches || bypass;
   });
+  if (motion.matches || bypass) document.documentElement.classList.remove('prebuild');
+  else start(!mobile.matches);
   updateNav();
 })();

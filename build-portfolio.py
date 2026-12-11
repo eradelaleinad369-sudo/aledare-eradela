@@ -42,10 +42,19 @@ html = f'''<!doctype html>
 <meta property="og:site_name" content="{e(c['site'])}">
 <meta name="twitter:card" content="summary">
 <link rel="icon" href="./assets/favicon.png">
+<style>
+:root{{{palette}}}
+.prebuild {{ background: var(--bg); }}
+.prebuild .header-inner, .prebuild main, .prebuild footer {{ opacity: 0; }}
+</style>
+<script>
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches && !new URLSearchParams(location.search).has('nobuild')) {{
+    document.documentElement.classList.add('prebuild');
+    history.scrollRestoration = 'manual';
+  }}
+</script>
 <link rel="stylesheet" href="./style.css">
-<script>if (!matchMedia('(prefers-reduced-motion: reduce)').matches && !new URLSearchParams(location.search).has('nobuild') && !location.hash) {{ document.documentElement.classList.add('prebuild'); setTimeout(() => document.documentElement.classList.remove('prebuild'), 900); }}</script>
-<script defer src="./intro.js"></script>
-<style>:root{{{palette}}}</style>
+<script defer src="./intro.js" onerror="document.documentElement.classList.remove('prebuild')"></script>
 </head>
 <body id="top" data-first="{c['introTiming']['first']}" data-replay="{c['introTiming']['replay']}">
 <a class="skip-link" href="#main">Skip to content</a>
