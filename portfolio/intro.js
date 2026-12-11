@@ -1,141 +1,323 @@
 (() => {
-  const stage = document.querySelector('#stage');
-  const bar = document.querySelector('.showbar');
-  const pause = document.querySelector('#pause');
-  const skip = document.querySelector('#skip');
-  const replay = document.querySelector('#replay');
-  const progress = document.querySelector('#progress');
-  const items = Array.from(document.querySelectorAll('[data-build]'));
+  const $ = (selector) => document.querySelector(selector);
+  const stage = $('#stage');
+  const rulers = $('.rulers');
+  const bar = $('.showbar');
+  const status = $('#simulation');
+  const swatches = $('#agent-swatches');
+  const progress = $('#progress');
+  const pause = $('#pause');
+  const skip = $('#skip');
+  const replay = $('#replay');
+  const tour = $('#tour');
+  const speed = $('#speed');
+  const filters = $('.filters');
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const mobile = matchMedia('(max-width: 700px)');
-  const agents = [
-    { label: 'Type', color: '#88acff' },
-    { label: 'Layout', color: '#8de5d7' },
-    { label: 'Visual', color: '#c3a2ff' }
-  ];
-  const clamp = (value) => Math.max(0, Math.min(1, value));
-  const ease = (value) => 1 - (1 - clamp(value)) ** 3;
-  const make = (className) => Object.assign(document.createElement('div'), { className });
+  const palette = ['#ff737c', '#86dcf8', '#aadf91', '#ffc577', '#d9a9ff', '#80ebcf'];
+  const names = ['Nova', 'Pixel', 'Echo', 'Orbit', 'Flux', 'Lumen', 'Atlas', 'Iris', 'Halo', 'Pico', 'Solis', 'Vega'];
+  const bypass = new URLSearchParams(location.search).has('nobuild');
+  const limit = (value) => Math.min(1, Math.max(0, value));
+  const ease = (value) => 1 - (1 - limit(value)) ** 3;
+  const create = (tag, className) => Object.assign(document.createElement(tag), { className });
   let run;
+  let preparing = document.documentElement.classList.contains('prebuild');
 
-  function finish(action) {
+  function setFilter(value) {
+    for (const button of filters.querySelectorAll('button')) {
+      button.setAttribute('aria-pressed', String(button.dataset.filter === value));
+    }
+    for (const card of document.querySelectorAll('.card')) {
+      card.hidden = value !== 'All' && card.dataset.category !== value;
+    }
+  }
+
+  filters.hidden = false;
+  filters.addEventListener('click', (event) => {
+    const button = event.target.closest('[data-filter]');
+    if (!button) return;
+    finish();
+    setFilter(button.dataset.filter);
+  });
+
+  const nav = [...document.querySelectorAll('.header nav a')];
+  function updateNav() {
+    const sections = nav.map((link) => $(link.hash));
+    const current = sections.findLastIndex((section) => section.getBoundingClientRect().top <= 160);
+    nav.forEach((link, index) => {
+      if (index === current) link.setAttribute('aria-current', 'location');
+      else link.removeAttribute('aria-current');
+    });
+  }
+
+  function measure() {
+    const selector = '.b,[data-build],main h2,main h3,main p,main a,main summary,main li,main button,.footer-wordmark';
+    return [...document.querySelectorAll(selector)]
+      .filter((item) => !hasAtomicAncestor(item, selector))
+      .map((item, order) => {
+        const rect = item.getBoundingClientRect();
+        return { item, order, x: rect.left + scrollX, y: rect.top + scrollY, w: rect.width, h: rect.height,
+          effect: item.dataset.effect || item.dataset.build || (item.hasAttribute('data-container') ? 'container' : 'text') };
+      })
+      .filter(({ w, h }) => w > 0 && h > 0)
+      .sort((a, b) => Math.floor(a.y / 60) - Math.floor(b.y / 60) || a.order - b.order);
+  }
+
+  function hasAtomicAncestor(item, selector) {
+    for (let parent = item.parentElement; parent; parent = parent.parentElement) {
+      if (parent.matches(selector) && !parent.hasAttribute('data-container')) return true;
+    }
+    return false;
+  }
+
+  function makeActor(index, arrival) {
+    const cursor = create('div', 'avatar');
+    cursor.innerHTML = '<svg viewBox="0 0 17 22" aria-hidden="true"><path d="M1 1 16 13 9 14 6 21Z"/></svg><span></span>';
+    cursor.lastElementChild.textContent = names[index % names.length] + (index >= names.length ? ' ' + (1 + Math.floor(index / names.length)) : '');
+    const outline = create('div', 'selection');
+    outline.append(create('small', ''), create('i', ''));
+    const color = palette[index % palette.length];
+    const trails = Array.from({ length: 4 }, () => create('i', 'trail'));
+    for (const element of [outline, cursor, ...trails]) {
+      element.style.setProperty('--agent', color);
+      element.hidden = true;
+      stage.append(element);
+    }
+    return { cursor, outline, trails, color, arrival, free: arrival, x: -40, y: 96 + index * 12, jobs: [] };
+  }
+
+  function plan(layers, actors, extended, duration) {
+    const span = extended ? .30 : .23;
+    const step = (extended ? .80 : .68) / layers.length;
+    layers.forEach((layer, index) => {
+      const scheduled = .02 + index * step;
+      const parent = layer.item.parentElement.closest('[data-container]');
+      const start = Math.max(scheduled, layers.find((possible) => possible.item === parent)?.end ?? 0);
+      const x = layer.x + Math.min(layer.w * .12, 43);
+      const y = layer.y + Math.min(layer.h * .4, 34);
+      const earliest = Math.min(...actors.map((actor) => Math.max(actor.free, start)));
+      const pool = actors.filter((actor) => Math.max(actor.free, start) <= earliest + .008);
+      const actor = pool.reduce((nearest, candidate) =>
+        Math.hypot(candidate.x - x, candidate.y - y) < Math.hypot(nearest.x - x, nearest.y - y) ? candidate : nearest);
+      const begin = Math.max(start, actor.free);
+      const length = extended ? Math.min(.11, span / Math.sqrt(1 + layers.length / 9)) : .075;
+      layer.begin = begin;
+      layer.end = begin + length;
+      actor.jobs.push({ layer, fromX: actor.x, fromY: actor.y, x, y });
+      actor.free = layer.end + Math.min(.012, 150 / duration);
+      actor.x = Math.min(innerWidth - 75, layer.x + layer.w - 8);
+      actor.y = layer.y + Math.min(layer.h, 150);
+    });
+    const max = Math.max(...layers.map(({ end }) => end));
+    if (max > .92) {
+      const factor = .92 / max;
+      layers.forEach((layer) => { layer.begin *= factor; layer.end *= factor; });
+      actors.forEach((actor) => { actor.arrival *= factor; });
+    }
+  }
+
+  function reveal(layer, time) {
+    const amount = ease((time - layer.begin - (layer.end - layer.begin) * .24) / ((layer.end - layer.begin) * .76));
+    const style = layer.item.style;
+    if (amount === 1) {
+      if (!layer.done) {
+        for (const property of ['opacity', 'clip-path', 'transform', 'filter']) style.removeProperty(property);
+        layer.done = true;
+      }
+      return;
+    }
+    style.opacity = layer.effect === 'letter' ? amount : Number(amount > 0);
+    if (layer.effect === 'image') {
+      style.clipPath = `inset(0 0 ${(1 - amount) * 100}% 0)`;
+      style.filter = `blur(${(1 - amount) * 5}px) grayscale(${1 - amount}) brightness(${1 + (1 - amount) * .5})`;
+    } else if (layer.effect === 'letter') {
+      style.transform = `translateY(${(1 - amount) * 24}px)`;
+      style.filter = `blur(${(1 - amount) * 12}px)`;
+    } else {
+      const edge = (1 - amount) * 100;
+      style.clipPath = `inset(0 ${edge}% ${layer.effect === 'container' ? edge : 0}% 0)`;
+    }
+  }
+
+  function drawActor(actor, time, state) {
+    const { cursor, outline, trails, jobs } = actor;
+    const index = jobs.findIndex(({ layer }) => layer.end >= time);
+    const show = time >= actor.arrival;
+    cursor.hidden = !show;
+    outline.hidden = true;
+    if (!show) return;
+
+    let x;
+    let y;
+    if (time >= .92) {
+      const exit = ease((time - .92) / .08);
+      x = Math.min(innerWidth - 110, actor.x) + exit * innerWidth;
+      y = scrollY + Math.min(innerHeight * .64, 420) - exit * innerHeight * .8;
+      cursor.style.opacity = 1 - exit;
+      trails.forEach((trail, offset) => {
+        trail.hidden = false;
+        trail.style.transform = `translate3d(${x - (offset + 1) * 15}px,${y + offset * 8}px,0)`;
+        trail.style.opacity = (1 - exit) / (1 + offset * .45);
+      });
+    } else if (index < 0 || time < jobs[index].layer.begin - .025) {
+      const frontier = state.layers.find(({ end }) => end >= time) ?? state.layers.at(-1);
+      x = innerWidth * (.19 + names.indexOf(cursor.lastElementChild.textContent.split(' ')[0]) * .047) + Math.sin(time * 90 + actor.arrival * 60) * 22;
+      y = frontier.y - (time < .08 ? 26 : 52) + Math.cos(x) * 16;
+      if (time < .035) x = -45 + (x + 45) * ease(time / .035);
+    } else {
+      const { layer, fromX, fromY } = jobs[index];
+      const phase = limit((time - layer.begin) / (layer.end - layer.begin));
+      const travel = ease((time - layer.begin + .025) / (.025 + (layer.end - layer.begin) * .24));
+      const scan = limit((phase - .24) / .76);
+      const targetX = layer.x + Math.max(2, Math.min(layer.w - 4, layer.w * (layer.effect === 'image' ? .7 : scan)));
+      const targetY = layer.y + (layer.effect === 'image' || layer.effect === 'container' ? layer.h * scan : Math.min(layer.h * .65, 36));
+      x = fromX + (targetX - fromX) * travel;
+      y = fromY + (targetY - fromY) * travel - Math.sin(travel * Math.PI) * 36;
+      outline.hidden = phase <= 0;
+      outline.style.transform = `translate3d(${layer.x - 2}px,${layer.y - 2}px,0)`;
+      outline.style.width = `${layer.w + 4}px`;
+      outline.style.height = `${layer.h + 4}px`;
+      outline.style.opacity = Math.min(1, (1 - phase) * 10);
+      outline.firstElementChild.textContent = `${layer.item.localName} · ${Math.round(layer.w)} × ${Math.round(layer.h)}`;
+      outline.lastElementChild.style.transform = `scaleX(${phase})`;
+    }
+    cursor.style.transform = `translate3d(${Math.min(x, time >= .92 ? x : innerWidth - 70)}px,${y}px,0)`;
+  }
+
+  function tick(now) {
+    const state = run;
+    if (!state) return;
+    state.frame = 0;
+    const delta = state.last === null ? 0 : Math.min(48, now - state.last);
+    state.last = now;
+    state.elapsed += delta * state.speed;
+    const time = limit(state.elapsed / state.duration);
+    if (time === 1) {
+      finish('complete');
+      return;
+    }
+    for (const layer of state.layers) if (!layer.done) reveal(layer, time);
+    for (const actor of state.actors) drawActor(actor, time, state);
+    const active = state.actors.filter(({ arrival }) => arrival <= time).length;
+    const complete = state.layers.filter(({ done }) => done).length;
+    const label = `${active} agents · ${complete}/${state.layers.length} layers`;
+    if (status.textContent !== label) status.textContent = label;
+    progress.style.transform = `scaleX(${time})`;
+    for (const mark of state.marks) mark.style.opacity = 1 - limit(time * 9);
+    if (state.touring) {
+      const frontier = state.layers.find(({ done }) => !done) ?? state.layers.at(-1);
+      const destination = Math.max(0, frontier.y - innerHeight * .3);
+      const distance = destination - scrollY;
+      if (time < .92 && Math.abs(distance) > 2) window.scrollTo(0, scrollY + distance * Math.min(.22, delta / 140));
+    }
+    schedule();
+  }
+
+  function schedule() {
+    if (run && !run.paused && !document.hidden && !run.frame) run.frame = requestAnimationFrame(tick);
+  }
+
+  function stopClock() {
     if (!run) return;
     cancelAnimationFrame(run.frame);
-    items.forEach((item) => {
-      item.style.removeProperty('clip-path');
-      item.style.removeProperty('opacity');
-      item.style.removeProperty('transform');
-    });
-    stage.replaceChildren();
-    stage.hidden = true;
-    progress.style.removeProperty('transform');
-    const restoreFocus = [pause, skip].includes(document.activeElement);
-    skip.hidden = true;
-    pause.hidden = true;
-    replay.hidden = motion.matches;
+    run.frame = 0;
+    run.last = null;
+  }
+
+  function setTouring(value) {
+    if (!run) return;
+    run.touring = value && !mobile.matches;
+    tour.setAttribute('aria-pressed', String(run.touring));
+  }
+
+  function finish(action) {
+    document.documentElement.classList.remove('prebuild');
+    if (preparing) {
+      preparing = false;
+      skip.hidden = true;
+      replay.hidden = false;
+      if (document.activeElement === skip) replay.focus({ preventScroll: true });
+    }
+    if (!run) return;
+    const state = run;
+    stopClock();
     run = undefined;
-    if (restoreFocus && !replay.hidden) replay.focus({ preventScroll: true });
-    if (action === 'skip') document.querySelector('#main').focus({ preventScroll: true });
-  }
-
-  function draw(state) {
-    const time = state.elapsed / state.duration;
-    progress.style.transform = `scaleX(${clamp(time)})`;
-
-    state.tasks.forEach(({ item, start, end }) => {
-      const reveal = ease((time - start - .1) / (end - start - .1));
-      const vertical = item.dataset.build === 'image';
-      item.style.clipPath = vertical
-        ? `inset(${(1 - reveal) * 100}% 0 0)`
-        : `inset(0 ${(1 - reveal) * 100}% 0 0)`;
-      item.style.opacity = reveal === 0 ? '0' : '1';
-      item.style.transform = `translateY(${(1 - reveal) * 7}px)`;
-    });
-
-    state.actors.forEach(({ cursor, outline, tasks, index }) => {
-      const next = tasks.findIndex((task) => time <= task.end);
-      if (next === -1) {
-        cursor.hidden = true;
-        outline.hidden = true;
-        return;
-      }
-      const task = tasks[next];
-      const box = task.box;
-      const prior = tasks[next - 1];
-      const previous = prior?.box;
-      const fromX = previous ? previous.right - 35 : innerWidth * (.28 + index * .19);
-      const fromY = previous ? previous.top + 20 : innerHeight * (.12 + index * .09) + scrollY;
-      const travel = ease((time - (prior?.end ?? 0)) / Math.max(.08, task.start - (prior?.end ?? 0) + .08));
-      const targetX = Math.min(innerWidth - 69, box.right - 34);
-      const x = fromX + (targetX - fromX) * travel;
-      const y = fromY + (box.top + Math.min(box.height * .22, 32) - fromY) * travel - scrollY;
-      cursor.hidden = y < -35 || y > innerHeight - 16;
-      cursor.style.transform = `translate3d(${x}px,${y}px,0)`;
-      cursor.style.opacity = Math.min(clamp(time * 16), clamp((task.end - time) * 35));
-      outline.hidden = time < task.start || box.bottom - scrollY < 0 || box.top - scrollY > innerHeight;
-      outline.style.transform = `translate3d(${box.left - 3}px,${box.top - scrollY - 3}px,0)`;
-      outline.style.width = `${box.width + 6}px`;
-      outline.style.height = `${box.height + 6}px`;
-      outline.style.opacity = Math.min(clamp((time - task.start) * 35), clamp((task.end - time) * 35));
-    });
-  }
-
-  function schedule(state) {
-    if (run !== state || state.paused || document.hidden || state.frame) return;
-    state.frame = requestAnimationFrame((now) => {
-      state.frame = 0;
-      state.elapsed += state.last === null ? 0 : now - state.last;
-      state.last = now;
-      if (state.elapsed >= state.duration) {
-        finish();
-        return;
-      }
-      draw(state);
-      schedule(state);
-    });
+    for (const { item } of state.layers) {
+      for (const property of ['opacity', 'clip-path', 'transform', 'filter']) item.style.removeProperty(property);
+    }
+    stage.replaceChildren();
+    swatches.replaceChildren();
+    bar.classList.remove('is-running');
+    stage.hidden = rulers.hidden = true;
+    progress.style.removeProperty('transform');
+    const restoreFocus = [pause, skip, tour, speed].includes(document.activeElement);
+    tour.hidden = speed.hidden = pause.hidden = skip.hidden = true;
+    replay.hidden = false;
+    status.textContent = action === 'complete'
+      ? `Simulation · ${state.actors.length} agents · ${(state.duration / 1000).toFixed(1)}s timeline`
+      : 'Build simulation';
+    if (restoreFocus && !motion.matches) replay.focus({ preventScroll: true });
   }
 
   function start(extended) {
-    if (motion.matches || run) return;
-    const timings = [[.03,.24],[.14,.39],[.37,.63],[.43,.68],[.65,.87],[.72,.96],[.2,.7]];
-    if (mobile.matches) {
-      timings[3] = [.27,.52];
-      timings[5] = [.54,.75];
-      timings[6] = [.77,.99];
-    }
-    const assignments = mobile.matches ? [1,0,0,1,0,1,1] : [1,0,0,1,0,1,2];
-    const tasks = items.map((item, index) => {
-      const rect = item.getBoundingClientRect();
-      return {
-        item, start: timings[index][0], end: timings[index][1], agent: assignments[index],
-        box: { left: rect.left, right: rect.right, top: rect.top + scrollY, bottom: rect.bottom + scrollY, width: rect.width, height: rect.height }
-      };
-    });
-    const actors = agents.slice(0, mobile.matches ? 2 : 3).map(({ label, color }, index) => {
-      const cursor = make('avatar');
-      const outline = make('selection');
-      const badge = document.createElement('span');
-      badge.textContent = label;
-      cursor.append(document.createElement('i'), badge);
-      for (const layer of [outline, cursor]) layer.style.setProperty('--agent', color);
-      stage.append(outline, cursor);
-      return { cursor, outline, tasks: tasks.filter((task) => task.agent === index).sort((a,b) => a.start - b.start), index };
-    });
+    if (motion.matches || bypass || run) return;
+    setFilter('All');
+    document.documentElement.classList.remove('prebuild');
+    const layers = measure();
     const duration = Number(document.body.dataset[extended ? 'replay' : 'first']);
-    run = { tasks, actors, duration, elapsed: 0, last: null, frame: 0, paused: false };
-    stage.hidden = false;
-    skip.hidden = false;
-    pause.hidden = false;
-    pause.textContent = 'Pause';
+    const count = mobile.matches ? (extended ? 8 : 4) : (extended ? 30 : 12);
+    const initial = mobile.matches ? 4 : 12;
+    const actors = Array.from({ length: count }, (_, index) =>
+      makeActor(index, index < initial ? 0 : Math.ceil((index - initial + 1) / 3) * 2000 / duration));
+    plan(layers, actors, extended, duration);
+    const marks = [[.15, 80], [.42, 160], [.75, 112], [.91, 260]].map(([left, top]) => {
+      const mark = create('span', 'registration');
+      mark.textContent = '+';
+      mark.style.left = `${left * 100}%`;
+      mark.style.top = `${top}px`;
+      stage.append(mark);
+      return mark;
+    });
+    for (const color of palette) {
+      const swatch = create('i', '');
+      swatch.style.background = color;
+      swatches.append(swatch);
+    }
+    status.textContent = `${initial} agents · 0/${layers.length} layers`;
+    run = { layers, actors, marks, duration, elapsed: 0, frame: 0, last: null, paused: false, speed: 1 };
+    setTouring(extended);
+    for (const layer of layers) reveal(layer, 0);
+    stage.hidden = rulers.hidden = false;
+    speed.hidden = pause.hidden = skip.hidden = false;
+    tour.hidden = mobile.matches;
     const moveFocus = document.activeElement === replay;
     replay.hidden = true;
+    speed.textContent = '1×';
+    speed.setAttribute('aria-label', 'Playback speed 1 times');
+    pause.textContent = 'Pause';
+    bar.classList.add('is-running');
     if (moveFocus) pause.focus({ preventScroll: true });
-    draw(run);
-    schedule(run);
+    schedule();
   }
 
-  bar.hidden = motion.matches;
-  replay.addEventListener('click', () => {
+  bar.hidden = motion.matches || bypass;
+  skip.hidden = !preparing;
+  replay.hidden = preparing;
+  const image = $('.art-frame img');
+  const ready = Promise.allSettled([document.fonts.ready, image.decode()]);
+  const started = performance.now();
+  ready.then(() => {
+    if (!image.naturalWidth) image.hidden = true;
+    const autoplay = preparing && !document.hidden && !location.hash && scrollY === 0 && performance.now() - started < 850;
+    if (autoplay) {
+      preparing = false;
+      start(false);
+    } else if (!run) {
+      finish();
+    }
+  });
+  replay.addEventListener('click', async () => {
+    await ready;
     window.scrollTo(0, 0);
     start(true);
   });
@@ -143,44 +325,35 @@
   pause.addEventListener('click', () => {
     if (!run) return;
     run.paused = !run.paused;
-    run.last = null;
-    if (run.paused) {
-      cancelAnimationFrame(run.frame);
-      run.frame = 0;
-    }
     pause.textContent = run.paused ? 'Resume' : 'Pause';
-    schedule(run);
+    if (run.paused) stopClock();
+    else schedule();
   });
-  document.addEventListener('visibilitychange', () => {
+  speed.addEventListener('click', () => {
     if (!run) return;
-    run.last = null;
-    if (document.hidden) {
-      cancelAnimationFrame(run.frame);
-      run.frame = 0;
-    }
-    schedule(run);
+    run.speed = run.speed === 4 ? 1 : run.speed * 2;
+    speed.textContent = `${run.speed}×`;
+    speed.setAttribute('aria-label', `Playback speed ${run.speed} times`);
   });
-  document.addEventListener('focusin', ({ target }) => {
-    if (run && target.closest('[data-build]')) finish();
-  });
-  window.addEventListener('resize', () => finish());
-  window.addEventListener('scroll', () => { if (run) draw(run); }, { passive:true });
-  window.addEventListener('hashchange', () => finish());
-  motion.addEventListener('change', () => {
-    finish();
-    bar.hidden = motion.matches;
-    replay.hidden = motion.matches;
+  tour.addEventListener('click', () => setTouring(!run?.touring));
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) stopClock();
+    else schedule();
   });
   document.addEventListener('keydown', (event) => {
-    if (run && event.key === 'Escape') finish('skip');
+    if (event.key === 'Escape') finish('skip');
+    if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '].includes(event.key)) setTouring(false);
   });
-
-  const art = document.querySelector('.art-frame img');
-  art.addEventListener('error', () => { art.hidden = true; });
-  const preparationStarted = performance.now();
-  const ready = Promise.allSettled([document.fonts.ready, art.decode()]);
-  ready.then(() => {
-    if (art.naturalWidth === 0) art.hidden = true;
-    if (!motion.matches && !location.hash && scrollY === 0 && !document.hidden && performance.now() - preparationStarted < 1200) start(false);
+  for (const event of ['wheel', 'touchstart']) window.addEventListener(event, () => setTouring(false), { passive: true });
+  document.addEventListener('focusin', (event) => {
+    if (run && event.target.closest('main,footer')) finish();
   });
+  window.addEventListener('scroll', updateNav, { passive: true });
+  window.addEventListener('hashchange', () => finish());
+  window.addEventListener('resize', () => finish());
+  motion.addEventListener('change', () => {
+    finish();
+    bar.hidden = motion.matches || bypass;
+  });
+  updateNav();
 })();

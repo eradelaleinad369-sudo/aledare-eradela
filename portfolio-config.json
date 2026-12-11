@@ -1,22 +1,130 @@
 {
-  "site":"Aledare|Eradela",
-  "name":["Daniel","Aledare"],
-  "role":"AI Agentic & Automation Engineer",
-  "location":"Lagos, Nigeria",
-  "intro":"I design AI agents and automations that move work from request to resolution, with clear handoffs and room for human review.",
-  "email":"eradelaleinad369@gmail.com",
-  "phone":{"display":"0906 314 6551","international":"+2349063146551"},
-  "whatsapp":"https://wa.me/2349063146551",
-  "instagram":null,
-  "portrait":null,
-  "artwork":"assets/orbit.webp",
-  "palette":{"bg":"#080b12","ink":"#f2f1eb","accent":"#83a5ff","muted":"#a4aab9","line":"#252d3d"},
-  "projects":[
-    {"title":"Inbox Triage Agent","field":"Agent orchestration","role":"Workflow design","diagram":["Inbound request","Classify & route","Human review"],"summary":"A workflow concept for classifying incoming requests, drafting replies and escalating ambiguous cases to a human."},
-    {"title":"Document Intake","field":"Workflow automation","role":"Integration design","diagram":["Upload","Validate fields","Review queue"],"summary":"A workflow concept that turns incoming documents into structured records and queues incomplete submissions for review."},
-    {"title":"Knowledge Assistant","field":"Retrieval & evaluation","role":"Assistant design","diagram":["Question","Retrieve sources","Cited answer"],"summary":"A retrieval concept that answers from an approved knowledge base and flags questions with insufficient source material."}
+  "site": "Aledare|Eradela",
+  "name": [
+    "Daniel",
+    "Aledare"
   ],
-  "process":[["Map the workflow","Identify the trigger, the expected output and the decisions that need a human owner."],["Build the smallest useful version","Connect the relevant tools and define clear rules for when the workflow should stop or escalate."],["Test the edge cases","Check ambiguous inputs, failed integrations and handoffs before expanding what the system can do."]],
-  "experience":[],
-  "introTiming":{"first":3600,"replay":8200}
+  "role": "AI Agentic & Automation Engineer",
+  "location": "Lagos, Nigeria",
+  "intro": "I design AI agents and automations that move work from request to resolution, with clear handoffs and room for human review.",
+  "email": "eradelaleinad369@gmail.com",
+  "phone": {
+    "display": "0906 314 6551",
+    "international": "+2349063146551"
+  },
+  "whatsapp": "https://wa.me/2349063146551",
+  "instagram": null,
+  "portrait": null,
+  "artwork": "assets/orbit-red.webp",
+  "palette": {
+    "bg": "#09090b",
+    "ink": "#f4f1ec",
+    "accent": "#e5222d",
+    "muted": "#a2a1aa",
+    "line": "#24242c"
+  },
+  "projects": [
+    {
+      "title": "Inbox Triage Agent",
+      "field": "Agent orchestration",
+      "role": "Workflow design",
+      "diagram": [
+        "Inbound request",
+        "Classify & route",
+        "Human review"
+      ],
+      "summary": "A workflow concept for classifying incoming requests, drafting replies and escalating ambiguous cases to a human."
+    },
+    {
+      "title": "Document Intake",
+      "field": "Workflow automation",
+      "role": "Integration design",
+      "diagram": [
+        "Upload",
+        "Validate fields",
+        "Review queue"
+      ],
+      "summary": "A workflow concept that turns incoming documents into structured records and queues incomplete submissions for review."
+    },
+    {
+      "title": "Knowledge Assistant",
+      "field": "Retrieval & evaluation",
+      "role": "Assistant design",
+      "diagram": [
+        "Question",
+        "Retrieve sources",
+        "Cited answer"
+      ],
+      "summary": "A retrieval concept that answers from an approved knowledge base and flags questions with insufficient source material."
+    },
+    {
+      "title": "Approval Router",
+      "field": "Workflow automation",
+      "role": "Workflow design",
+      "diagram": [
+        "Request",
+        "Policy check",
+        "Approver queue"
+      ],
+      "summary": "Routes requests to the right reviewer based on policy and records each decision."
+    },
+    {
+      "title": "Support Handoff",
+      "field": "Agent orchestration",
+      "role": "Conversation design",
+      "diagram": [
+        "Conversation",
+        "Summarize context",
+        "Agent handoff"
+      ],
+      "summary": "Packages conversation context for a human reviewer when an assistant reaches its limits."
+    },
+    {
+      "title": "Answer Review Queue",
+      "field": "Retrieval & evaluation",
+      "role": "Evaluation design",
+      "diagram": [
+        "Draft answer",
+        "Check evidence",
+        "Flag for review"
+      ],
+      "summary": "Collects low-confidence answers and their source passages for manual evaluation."
+    }
+  ],
+  "process": [
+    [
+      "Map the workflow",
+      "Identify the trigger, the expected output and the decisions that need a human owner."
+    ],
+    [
+      "Define the boundaries",
+      "Specify permitted actions, approval points and escalation conditions."
+    ],
+    [
+      "Build the smallest useful version",
+      "Connect the relevant tools and define clear rules for when the workflow should stop or escalate."
+    ],
+    [
+      "Test the edge cases",
+      "Check ambiguous inputs, failed integrations and handoffs before expanding what the system can do."
+    ],
+    [
+      "Observe and refine",
+      "Review failures and handoff quality before expanding coverage."
+    ]
+  ],
+  "experience": [],
+  "introTiming": {
+    "first": 4600,
+    "replay": 26000
+  },
+  "skills": [
+    "Agent workflows",
+    "Retrieval",
+    "API integration",
+    "Evaluation",
+    "Human review"
+  ],
+  "about": "My focus is making AI workflows understandable, testable and easy for people to take over when a decision needs judgment.",
+  "quote": "A workflow should make the next decision clear."
 }

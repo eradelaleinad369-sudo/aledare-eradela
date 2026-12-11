@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#080b12">
+<meta name="theme-color" content="#09090b">
 <title>Daniel Aledare — Aledare|Eradela</title>
 <meta name="description" content="I design AI agents and automations that move work from request to resolution, with clear handoffs and room for human review.">
 <meta property="og:type" content="website">
@@ -13,74 +13,108 @@
 <meta name="twitter:card" content="summary">
 <link rel="icon" href="./assets/favicon.png">
 <link rel="stylesheet" href="./style.css">
+<script>if (!matchMedia('(prefers-reduced-motion: reduce)').matches && !new URLSearchParams(location.search).has('nobuild') && !location.hash) { document.documentElement.classList.add('prebuild'); setTimeout(() => document.documentElement.classList.remove('prebuild'), 900); }</script>
 <script defer src="./intro.js"></script>
-<style>:root{--bg:#080b12;--ink:#f2f1eb;--accent:#83a5ff;--muted:#a4aab9;--line:#252d3d;}</style>
+<style>:root{--bg:#09090b;--ink:#f4f1ec;--accent:#e5222d;--muted:#a2a1aa;--line:#24242c;}</style>
 </head>
-<body id="top" data-first="3600" data-replay="8200">
+<body id="top" data-first="4600" data-replay="26000">
 <a class="skip-link" href="#main">Skip to content</a>
-<header class="wrap header">
-  <a class="brand" href="#top"><span class="mark" aria-hidden="true">Æ</span>Aledare|Eradela</a>
-  <nav aria-label="Main"><a href="#work">Work</a><a href="#process">Process</a><a class="nav-contact" href="#contact">Contact <span class="arrow" aria-hidden="true">↗</span></a></nav>
-</header>
+<header class="header"><div class="wrap header-inner">
+  <a class="brand" href="#top"><span class="dot" aria-hidden="true"></span>Aledare|Eradela</a>
+  <nav aria-label="Main"><a href="#work">Work</a><a href="#about">About</a><a href="#process">Process</a><a href="#contact">Contact</a></nav><a class="button header-cta" href="mailto:eradelaleinad369@gmail.com">Let’s talk ↗</a>
+</div></header>
 <main id="main" tabindex="-1">
   <section class="wrap hero" aria-labelledby="hero-title">
+    <div class="hero-backdrop" aria-hidden="true"><span class="b" data-effect="letter">P</span><span class="b" data-effect="letter">O</span><span class="b" data-effect="letter">R</span><span class="b" data-effect="letter">T</span><span class="b" data-effect="letter">F</span><span class="b" data-effect="letter">O</span><span class="b" data-effect="letter">L</span><span class="b" data-effect="letter">I</span><span class="b" data-effect="letter">O</span></div>
     <div class="hero-copy">
       <p class="eyebrow mono" data-build><span class="dot"></span>Lagos, Nigeria <span class="slash">/</span> Portfolio</p>
+      <p class="script" data-build>Hello, I’m</p>
       <h1 id="hero-title"><span data-build>Daniel</span><span data-build>Aledare<b aria-hidden="true">.</b></span></h1>
       <p class="role" data-build>AI Agentic &amp; Automation Engineer</p>
       <p class="intro" data-build>I design AI agents and automations that move work from request to resolution, with clear handoffs and room for human review.</p>
       <div class="hero-actions" data-build><a class="button" href="mailto:eradelaleinad369@gmail.com">Let’s talk <span class="arrow" aria-hidden="true">↗</span></a><a class="work-link" href="#work">Explore work <span aria-hidden="true">↓</span></a></div>
     </div>
     <figure class="hero-art" data-build="image">
-      <div class="art-frame"><img src="./assets/orbit.webp" alt="Electric-blue orbital filaments and particles on a dark background" width="900" height="900" fetchpriority="high"><span class="cross cross-tl" aria-hidden="true"></span><span class="cross cross-br" aria-hidden="true"></span></div>
+      <div class="art-frame"><img src="./assets/orbit-red.webp" alt="Red orbital filaments and particles on a dark background" width="900" height="900" fetchpriority="high"><span class="cross cross-tl" aria-hidden="true"></span><span class="cross cross-br" aria-hidden="true"></span></div>
       <figcaption class="mono"><span>Orbital study</span><span>✦</span></figcaption>
     </figure>
-    <div class="showbar mono" hidden>
-      <p id="simulation"><span aria-hidden="true">◈</span> Build simulation</p>
-      <div class="show-controls" aria-describedby="simulation-description">
-        <button type="button" id="pause" hidden>Pause</button>
-        <button type="button" id="skip" hidden>Skip intro</button>
-        <button type="button" id="replay">↻ Replay build</button>
-      </div>
-      <span id="simulation-description" hidden>The cursors are part of a scripted animation.</span>
-      <span id="progress" aria-hidden="true"></span>
-    </div>
   </section>
   <section class="wrap section" id="work" aria-labelledby="work-title">
-    <div class="section-head"><div><p class="kicker mono">Work / Workflow concepts</p><h2 id="work-title">Selected work<span>.</span></h2></div><p>Three demo concepts for agentic systems and workflow automation.</p></div>
-    <div class="projects"><article class="card">
+    <div class="section-head"><div><p class="kicker mono">01 / Selected work</p><h2 id="work-title">Work that<br><span>speaks.</span></h2></div><p>Concept demos for agentic systems, automation and retrieval.</p></div>
+    <div class="filters" aria-label="Filter work" hidden><button type="button" aria-pressed="true" data-filter="All">All</button><button type="button" aria-pressed="false" data-filter="Agent orchestration">Agent orchestration</button><button type="button" aria-pressed="false" data-filter="Workflow automation">Workflow automation</button><button type="button" aria-pressed="false" data-filter="Retrieval &amp; evaluation">Retrieval &amp; evaluation</button></div>
+    <div class="projects"><article class="card b" data-container data-category="Agent orchestration">
       <div class="card-top"><span>DEMO / 01</span><span>Agent orchestration</span></div>
-      <ol class="diagram" aria-label="Workflow"><li>Inbound request</li><li>Classify &amp; route</li><li>Human review</li></ol>
-      <h3>Inbox Triage Agent</h3>
+      <ol class="diagram b" data-effect="image" aria-label="Workflow"><li>Inbound request</li><li>Classify &amp; route</li><li>Human review</li></ol>
+      <h3><span class="card-number" aria-hidden="true">01</span>Inbox Triage Agent</h3>
       <p>A workflow concept for classifying incoming requests, drafting replies and escalating ambiguous cases to a human.</p>
       <details><summary>Workflow notes</summary><p>Role illustrated: Workflow design. This is a conceptual demo.</p></details>
-    </article><article class="card">
+    </article><article class="card b" data-container data-category="Workflow automation">
       <div class="card-top"><span>DEMO / 02</span><span>Workflow automation</span></div>
-      <ol class="diagram" aria-label="Workflow"><li>Upload</li><li>Validate fields</li><li>Review queue</li></ol>
-      <h3>Document Intake</h3>
+      <ol class="diagram b" data-effect="image" aria-label="Workflow"><li>Upload</li><li>Validate fields</li><li>Review queue</li></ol>
+      <h3><span class="card-number" aria-hidden="true">02</span>Document Intake</h3>
       <p>A workflow concept that turns incoming documents into structured records and queues incomplete submissions for review.</p>
       <details><summary>Workflow notes</summary><p>Role illustrated: Integration design. This is a conceptual demo.</p></details>
-    </article><article class="card">
+    </article><article class="card b" data-container data-category="Retrieval &amp; evaluation">
       <div class="card-top"><span>DEMO / 03</span><span>Retrieval &amp; evaluation</span></div>
-      <ol class="diagram" aria-label="Workflow"><li>Question</li><li>Retrieve sources</li><li>Cited answer</li></ol>
-      <h3>Knowledge Assistant</h3>
+      <ol class="diagram b" data-effect="image" aria-label="Workflow"><li>Question</li><li>Retrieve sources</li><li>Cited answer</li></ol>
+      <h3><span class="card-number" aria-hidden="true">03</span>Knowledge Assistant</h3>
       <p>A retrieval concept that answers from an approved knowledge base and flags questions with insufficient source material.</p>
       <details><summary>Workflow notes</summary><p>Role illustrated: Assistant design. This is a conceptual demo.</p></details>
+    </article><article class="card b" data-container data-category="Workflow automation">
+      <div class="card-top"><span>DEMO / 04</span><span>Workflow automation</span></div>
+      <ol class="diagram b" data-effect="image" aria-label="Workflow"><li>Request</li><li>Policy check</li><li>Approver queue</li></ol>
+      <h3><span class="card-number" aria-hidden="true">04</span>Approval Router</h3>
+      <p>Routes requests to the right reviewer based on policy and records each decision.</p>
+      <details><summary>Workflow notes</summary><p>Role illustrated: Workflow design. This is a conceptual demo.</p></details>
+    </article><article class="card b" data-container data-category="Agent orchestration">
+      <div class="card-top"><span>DEMO / 05</span><span>Agent orchestration</span></div>
+      <ol class="diagram b" data-effect="image" aria-label="Workflow"><li>Conversation</li><li>Summarize context</li><li>Agent handoff</li></ol>
+      <h3><span class="card-number" aria-hidden="true">05</span>Support Handoff</h3>
+      <p>Packages conversation context for a human reviewer when an assistant reaches its limits.</p>
+      <details><summary>Workflow notes</summary><p>Role illustrated: Conversation design. This is a conceptual demo.</p></details>
+    </article><article class="card b" data-container data-category="Retrieval &amp; evaluation">
+      <div class="card-top"><span>DEMO / 06</span><span>Retrieval &amp; evaluation</span></div>
+      <ol class="diagram b" data-effect="image" aria-label="Workflow"><li>Draft answer</li><li>Check evidence</li><li>Flag for review</li></ol>
+      <h3><span class="card-number" aria-hidden="true">06</span>Answer Review Queue</h3>
+      <p>Collects low-confidence answers and their source passages for manual evaluation.</p>
+      <details><summary>Workflow notes</summary><p>Role illustrated: Evaluation design. This is a conceptual demo.</p></details>
     </article></div>
+  </section>
+  <section class="wrap section about" id="about">
+    <p class="kicker mono">02 / About</p>
+    <h2>Clear workflows.<br><span>Human judgment.</span></h2>
+    <div class="about-grid">
+      <div><p>My focus is making AI workflows understandable, testable and easy for people to take over when a decision needs judgment.</p><ul class="skills"><li>Agent workflows</li><li>Retrieval</li><li>API integration</li><li>Evaluation</li><li>Human review</li></ul></div>
+      <blockquote><p>A workflow should make the next decision clear.</p><cite class="script">Daniel Aledare</cite></blockquote>
+    </div>
   </section>
   
   <section class="wrap section process" id="process">
-    <div><p class="kicker mono">Process</p><h2>How I build<span>.</span></h2></div>
-    <ol><li><span class="mono">01</span><div><h3>Map the workflow</h3><p>Identify the trigger, the expected output and the decisions that need a human owner.</p></div></li><li><span class="mono">02</span><div><h3>Build the smallest useful version</h3><p>Connect the relevant tools and define clear rules for when the workflow should stop or escalate.</p></div></li><li><span class="mono">03</span><div><h3>Test the edge cases</h3><p>Check ambiguous inputs, failed integrations and handoffs before expanding what the system can do.</p></div></li></ol>
+    <div><p class="kicker mono">03 / Process</p><h2>How I<br><span>build.</span></h2></div>
+    <ol><li><span class="mono">01</span><div><h3>Map the workflow</h3><p>Identify the trigger, the expected output and the decisions that need a human owner.</p></div></li><li><span class="mono">02</span><div><h3>Define the boundaries</h3><p>Specify permitted actions, approval points and escalation conditions.</p></div></li><li><span class="mono">03</span><div><h3>Build the smallest useful version</h3><p>Connect the relevant tools and define clear rules for when the workflow should stop or escalate.</p></div></li><li><span class="mono">04</span><div><h3>Test the edge cases</h3><p>Check ambiguous inputs, failed integrations and handoffs before expanding what the system can do.</p></div></li><li><span class="mono">05</span><div><h3>Observe and refine</h3><p>Review failures and handoff quality before expanding coverage.</p></div></li></ol>
   </section>
   <section class="wrap section contact" id="contact">
-    <p class="kicker mono">Contact / Lagos, Nigeria</p>
-    <h2>Let’s work<br>together<span>.</span></h2>
+    <p class="kicker mono">04 / Contact / Lagos, Nigeria</p>
+    <h2>Let’s work<br><span>together.</span></h2>
     <p>Reach out about engineering roles, automation projects or a call to discuss an idea.</p>
     <div class="contact-actions"><a class="button" href="mailto:eradelaleinad369@gmail.com">Email Daniel <span class="arrow" aria-hidden="true">↗</span></a><a href="https://wa.me/2349063146551">WhatsApp <span class="arrow" aria-hidden="true">↗</span></a><a href="tel:+2349063146551">0906 314 6551</a></div>
   </section>
 </main>
-<footer class="wrap footer"><span>Daniel Aledare · Aledare|Eradela</span><a href="#top">Back to top ↑</a></footer>
+<footer class="wrap footer"><span>Daniel Aledare · Aledare|Eradela</span><a href="#top">Back to top ↑</a><strong class="footer-wordmark" aria-hidden="true">Aledare</strong></footer>
+<aside class="showbar mono" aria-label="Build simulation controls" hidden>
+  <div class="show-status"><div id="agent-swatches" aria-hidden="true"></div><span id="simulation">Build simulation</span></div>
+  <div class="show-controls" aria-describedby="simulation-description">
+    <button type="button" id="tour" aria-pressed="false" hidden>Touring</button>
+    <button type="button" id="speed" aria-label="Playback speed 1 times" hidden>1×</button>
+    <button type="button" id="pause" hidden>Pause</button>
+    <button type="button" id="skip" hidden>Skip intro</button>
+    <button type="button" id="replay">↻ Replay build</button>
+  </div>
+  <span id="simulation-description" hidden>The cursors and layer building are a scripted simulation.</span>
+  <span id="progress" aria-hidden="true"></span>
+</aside>
+<div class="rulers" aria-hidden="true" hidden><span></span><span></span></div>
+
 <div id="stage" aria-hidden="true" hidden></div>
 </body>
 </html>

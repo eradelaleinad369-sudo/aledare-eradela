@@ -90,3 +90,76 @@ details p{margin-top:8px}
 @media(max-width:350px){.header nav{gap:8px}.header .mark{display:none}.wrap{width:calc(100% - 28px)}.showbar{font-size:.63rem}}
 .arrow{font-family:var(--display)}
 #main:focus-visible{outline-offset:-2px}
+
+/* Portfolio composition */
+html{scroll-padding-top:85px}
+.header{position:sticky;top:0;z-index:7;background:#09090bdd;backdrop-filter:blur(16px)}
+.header-inner{min-height:68px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.header nav a[aria-current]{color:var(--ink);text-decoration:underline;text-decoration-color:var(--accent);text-underline-offset:6px}
+.hero{isolation:isolate;position:relative;min-height:min(740px,83svh);padding-block:64px;border-bottom:1px solid var(--line)}
+.hero-backdrop{position:absolute;top:1%;left:0;width:100%;display:flex;justify-content:center;z-index:-1;font:700 min(18vw,15.4rem)/.84 var(--display);color:#bb212b;opacity:.62;user-select:none;pointer-events:none}
+.hero-backdrop span{background:linear-gradient(174deg,#ee343e,#581218 72%,#09090b);background-clip:text;color:transparent}
+.hero-copy{z-index:1}
+.hero-art{align-self:center;border-color:#422327;background:#13090c;box-shadow:0 0 80px #e5222d21}
+.art-frame{background:#10090c}
+.art-frame img{mask-image:radial-gradient(ellipse at center,#000 44%,transparent 94%)}
+.art-frame::after{background-image:linear-gradient(#ff9fa414 1px,transparent 1px),linear-gradient(90deg,#ff9fa414 1px,transparent 1px)}
+figcaption{border-color:#422327;color:#ff858d}
+.dot{box-shadow:0 0 14px var(--accent)}
+.script{font:italic clamp(26px,4vw,48px)/1.05 "Apple Chancery","URW Chancery L",Georgia,serif;color:var(--ink);margin-top:14px}
+.hero h1{margin-top:8px}
+.role,.kicker,.work-link span{color:#ff767d}
+.button,.button:hover,.contact-actions>a.button:hover{color:white;background:#bc1722}
+.button:hover,.contact-actions>a.button:hover{background:#9d1420}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.filters button{padding:8px 12px;border:1px solid var(--line);border-radius:3px;background:transparent;color:var(--muted);font-size:.84rem}
+.filters button[aria-pressed=true]{border-color:#b5242d;color:var(--ink);background:#361116}
+.card{background:#111013;transition:border-color .2s}
+.card:hover,.card:focus-within{border-color:#ac3841}
+.card-top,summary{color:#ff838a}
+.card h3{display:flex;align-items:baseline;gap:10px}
+.card-number{font:700 2rem/1 var(--display);color:#ff5e67}
+.diagram{aspect-ratio:16/10;background:radial-gradient(#ff626536 1px,transparent 1px) 0 0/12px 12px,#140d11;transition:background-size .2s}
+.card:hover .diagram{background-size:10px 10px}
+.diagram li{border-color:#7e3439;background:#30181c;color:#f4d5d7}
+.diagram li+li::before{background:#a9545a}
+.about-grid{display:grid;grid-template-columns:1fr 1fr;gap:26px;margin-top:32px;align-items:start}
+.about-grid>div>p{max-width:37ch}
+.skills{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0}
+.skills li{border:1px solid #51262a;padding:5px 9px;border-radius:3px;font-size:.82rem}
+blockquote{margin:0;padding:24px;background:linear-gradient(130deg,#651820,#241013);border-left:2px solid var(--accent)}
+.about blockquote p{font-size:1.2rem;color:var(--ink)!important}
+.contact{background:radial-gradient(ellipse at right bottom,#3e151a,transparent 70%)}
+.footer{flex-wrap:wrap}
+.footer-wordmark{width:100%;font:700 min(19vw,240px)/.9 var(--display);text-transform:uppercase;text-align:center;color:transparent;-webkit-text-stroke:1px #94555a;margin-top:16px}
+.prebuild main,.prebuild footer{opacity:0}
+.showbar{position:fixed;bottom:max(15px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:15;width:max-content;max-width:calc(100% - 22px);min-height:42px;padding:4px 9px 4px 13px;border:1px solid #4a4147;border-radius:18px;background:#171319ed;backdrop-filter:blur(16px);box-shadow:0 8px 26px #0009}
+.showbar.is-running{min-width:min(450px,calc(100% - 22px))}
+.show-status{display:flex;align-items:center;gap:7px}
+#agent-swatches{display:flex;padding-left:4px}
+#agent-swatches i{width:10px;height:10px;border-radius:50%;border:1px solid #161316;margin-left:-3px}
+#progress{bottom:0;left:8px;width:calc(100% - 16px);pointer-events:none}
+.show-controls button[aria-pressed=true]{color:#ff888e}
+#stage{position:absolute;inset:0;overflow:hidden}
+.selection{background:color-mix(in srgb,var(--agent) 8%,transparent)}
+.selection small{position:absolute;left:0;top:-16px;white-space:nowrap;padding:1px 4px;background:var(--agent);color:#130f14;font:10px var(--mono)}
+.selection i{position:absolute;bottom:0;left:0;width:100%;height:2px;background:var(--agent);transform-origin:left}
+.avatar{padding-right:1px;filter:drop-shadow(0 2px 3px #000c)}
+.avatar i{display:none}
+.avatar svg{width:17px;height:22px;fill:var(--agent);stroke:#fff;stroke-width:1.3}
+.avatar span{white-space:nowrap}
+.trail{position:absolute;width:5px;height:5px;border-radius:50%;background:var(--agent);box-shadow:0 0 7px var(--agent)}
+.rulers{position:fixed;inset:0;pointer-events:none;z-index:12;opacity:.68}
+.rulers span{display:block;position:absolute;top:0;left:0;background-color:#1d171d}
+.rulers span:first-child{width:100%;height:10px;background-image:repeating-linear-gradient(90deg,#a3767d 0 1px,transparent 1px 10px)}
+.rulers span:last-child{height:100%;width:9px;background-image:repeating-linear-gradient(#a3767d 0 1px,transparent 1px 10px)}
+.registration{position:absolute;color:#c07b82;font:20px var(--mono)}
+@media(max-width:700px){
+ .header-inner{min-height:58px;gap:8px}.header nav{gap:10px}.header-cta{display:none}
+ .hero{min-height:auto;padding-block:45px 24px}.hero-backdrop{top:2%;font-size:20vw}.hero-art{grid-row:auto}
+ .about-grid{grid-template-columns:1fr}.showbar{grid-row:auto;flex-wrap:wrap;justify-content:center;gap:0 8px}.showbar.is-running{padding-inline:5px}.show-controls button{padding:6px 5px}.show-status{font-size:.62rem}
+}
+@media(prefers-reduced-motion:reduce){.card,.diagram{transition:none}}
+body{position:relative}
+.diagram{width:100%;min-height:0}
+.footer{padding-bottom:85px}
