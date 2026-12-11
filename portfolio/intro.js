@@ -352,11 +352,11 @@
       ? `Simulation · Rebuilt by ${state.actors.length} agents in ${(state.duration / 1000).toFixed(1)}s`
       : 'Build simulation';
     if (action === 'complete' && !motion.matches) watchCount.observe(counter);
-    if (restoreFocus && !motion.matches) replay.focus({ preventScroll: true });
+    if (restoreFocus) replay.focus({ preventScroll: true });
   }
 
-  function start(extended) {
-    if (motion.matches || bypass || run) return;
+  function start(extended, { optedIn = false } = {}) {
+    if (bypass || run || (motion.matches && !optedIn)) return;
     watchCount.disconnect();
     resetCount();
     setFilter('All');
@@ -383,7 +383,7 @@
     }
     status.textContent = `${initial} agents · 0/${layers.length} layers`;
     run = { layers, actors, marks, duration, elapsed: 0, frame: 0, last: null, paused: false, speed: 1 };
-    setTouring(extended);
+    setTouring(extended && !motion.matches);
     for (const region of content) region.inert = true;
     for (const layer of layers) reveal(layer, 0);
     for (const actor of actors) drawActor(actor, 0, run);
@@ -393,6 +393,7 @@
     tour.hidden = mobile.matches;
     const moveFocus = document.activeElement === replay;
     replay.hidden = true;
+    replay.textContent = '↻ Replay build';
     speed.textContent = '1×';
     speed.setAttribute('aria-label', 'Playback speed 1 times');
     pause.textContent = 'Pause';
@@ -401,13 +402,13 @@
     schedule();
   }
 
-  bar.hidden = motion.matches || bypass;
+  bar.hidden = bypass;
   const image = $('.art-frame img');
   image.addEventListener('error', () => { image.hidden = true; }, { once: true });
   if (image.complete && !image.naturalWidth) image.hidden = true;
   document.fonts.ready.then(updateGeometry);
 
-  replay.addEventListener('click', () => start(true));
+  replay.addEventListener('click', () => start(true, { optedIn: true }));
   skip.addEventListener('click', () => finish('skip'));
   pause.addEventListener('click', () => {
     if (!run) return;
@@ -442,7 +443,6 @@
     watchCount.disconnect();
     resetCount();
     finish();
-    bar.hidden = motion.matches || bypass;
   });
   if (motion.matches || bypass) document.documentElement.classList.remove('prebuild');
   else start(!mobile.matches);
