@@ -11,6 +11,34 @@ def chips(items):
     return ''.join(f'<li>{e(item)}</li>' for item in items)
 
 
+brand_icons = {
+    'n8n': 'n8n.svg', 'Make.com': 'make.svg', 'Ollama': 'ollama.svg',
+    'Airtable': 'airtable.svg', 'JavaScript': 'javascript.svg',
+    'TypeScript': 'typescript.svg', 'Python': 'python.svg', 'React': 'react.svg',
+    'Next.js': 'nextdotjs.svg', 'FastAPI': 'fastapi.svg', 'JSON': 'json.svg',
+    'PostgreSQL': 'postgresql.svg', 'Supabase': 'supabase.svg', 'Pinecone': 'pinecone.png',
+    'Git': 'git.svg', 'GitHub': 'github.svg', 'Vercel': 'vercel.svg',
+    'RSS': 'rss.svg', 'Lovable': 'lovable.svg', 'Tally': 'tally.svg',
+    'LinkedIn': 'linkedin.svg', 'Email': 'gmail.svg',
+}
+skill_icons = {
+    'RAG': 'search.svg', 'LLM integration': 'spark.svg', 'Prompt engineering': 'terminal.svg',
+    'REST APIs': 'network.svg', 'Webhooks': 'network.svg', 'SQL': 'database.svg',
+    'DevOps fundamentals': 'network.svg', 'Functional testing': 'checklist.svg',
+    'Test case development': 'checklist.svg', 'Bug reporting': 'bug.svg',
+    'Fix verification': 'checklist.svg', 'Technical documentation': 'document.svg',
+}
+
+
+def labelled_icon(label, icon=None):
+    filename = brand_icons.get(icon or label) or skill_icons[icon or label]
+    return f'<span class="icon-label"><img class="label-icon" src="./assets/icons/{filename}" width="16" height="16" alt=""> {e(label)}</span>'
+
+
+def technology_chips(items):
+    return ''.join(f'<li>{labelled_icon(item)}</li>' for item in items)
+
+
 def cv_link(classes=''):
     if not c['cv']:
         return ''
@@ -30,7 +58,7 @@ for index, project in enumerate(c['projects'], 1):
         <p class="kicker mono">{e(project['field'])}</p>
         <h3><span class="card-number" aria-hidden="true">{index:02}</span>{e(project['title'])}</h3>
         {meta}<p>{e(project['summary'])}</p>
-        <ul class="skills project-tools" aria-label="Technologies">{chips(project['tools'])}</ul>
+        <ul class="skills project-tools" aria-label="Technologies">{technology_chips(project['tools'])}</ul>
       </div>
     </article>""")
 process = ''.join(f'<li class="b" data-container><details open><summary><span class="mono">{i:02}</span> {e(title)}</summary><p>{e(body)}</p></details></li>' for i, (title, body) in enumerate(c['process'], 1))
@@ -46,7 +74,7 @@ image = c['portrait'] or c['artwork']
 alt = f'Portrait of {name}' if c['portrait'] else 'Cobalt and cyan orbital filaments on a pale blue grid'
 label = name if c['portrait'] else 'Orbital study'
 letters = ''.join(f'<span class="b" data-effect="letter">{letter}</span>' for letter in 'PORTFOLIO')
-skills = ''.join(f'<article class="skill-card b" data-container><h3>{e(group)}</h3><ul class="skills">{chips(items)}</ul></article>' for group, items in c['skills'].items())
+skills = ''.join(f'<article class="skill-card b" data-container><h3>{e(group)}</h3><ul class="skills">{technology_chips(items)}</ul></article>' for group, items in c['skills'].items())
 categories = ['All', *dict.fromkeys(project['field'] for project in c['projects'])]
 filters = ''.join(f'<button type="button" aria-pressed="{str(index == 0).lower()}" data-filter="{e(category)}">{e(category)}</button>' for index, category in enumerate(categories))
 html = f'''<!doctype html>
@@ -133,9 +161,9 @@ html = f'''<!doctype html>
     <h2>Let’s work<br><span>together.</span></h2>
     <p>I’m open to engineering roles, internships, freelance automation projects and technical collaborations.</p>
     <div class="contact-actions">
-      <a class="button" href="mailto:{e(c['email'])}">Email Daniel <span class="arrow" aria-hidden="true">↗</span></a>
-      <a href="{e(c['linkedin'])}">LinkedIn <span class="arrow" aria-hidden="true">↗</span></a>
-      <a href="{e(c['github'])}">GitHub <span class="arrow" aria-hidden="true">↗</span></a>
+      <a class="button" href="mailto:{e(c['email'])}">{labelled_icon("Email Daniel", "Email")} <span class="arrow" aria-hidden="true">↗</span></a>
+      <a href="{e(c['linkedin'])}">{labelled_icon("LinkedIn")} <span class="arrow" aria-hidden="true">↗</span></a>
+      <a href="{e(c['github'])}">{labelled_icon("GitHub")} <span class="arrow" aria-hidden="true">↗</span></a>
     </div>
   </section>
 </main>

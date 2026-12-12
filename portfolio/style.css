@@ -229,3 +229,10 @@ body{position:relative}
  .flagship,.skill-grid{grid-template-columns:1fr}
  .portrait-art .art-frame img{width:77%;height:97%}
 }
+
+/* Brand marks sit alongside their readable labels. */
+.icon-label{display:inline-flex;align-items:center;gap:7px;vertical-align:middle}
+.label-icon{display:block;width:16px;height:16px;object-fit:contain;flex:none}
+.contact-actions .label-icon{width:18px;height:18px}
+.contact-actions .button .label-icon{box-sizing:content-box;padding:2px;background:var(--white);border-radius:3px}
+.contact-actions>a:not(.button){display:inline-flex;align-items:center;gap:6px}
