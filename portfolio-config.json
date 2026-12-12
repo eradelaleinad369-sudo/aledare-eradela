@@ -1,19 +1,13 @@
 {
-  "site": "Aledare|Eradela",
+  "site": "Aledare | Eradela",
   "name": [
     "Daniel",
     "Aledare"
   ],
-  "role": "AI Agentic & Automation Engineer",
+  "role": "AI Automation Engineer",
   "location": "Lagos, Nigeria",
-  "intro": "I design AI agents and automations that move work from request to resolution, with clear handoffs and room for human review.",
-  "email": "eradelaleinad369@gmail.com",
-  "phone": {
-    "display": "0906 314 6551",
-    "international": "+2349063146551"
-  },
-  "whatsapp": "https://wa.me/2349063146551",
-  "instagram": null,
+  "intro": "I build intelligent agents, automated workflows and connected software systems that solve real-world problems.",
+  "email": "danieleradela369@gmail.com",
   "portrait": null,
   "artwork": "assets/orbit-light.webp",
   "palette": {
@@ -30,106 +24,188 @@
   },
   "projects": [
     {
-      "title": "Inbox Triage Agent",
-      "field": "Agent orchestration",
-      "role": "Workflow design",
-      "diagram": [
-        "Inbound request",
-        "Classify & route",
-        "Human review"
+      "title": "Menu-Wave",
+      "field": "Software",
+      "meta": "Independent Developer",
+      "summary": "I built a multi-tenant QR restaurant ordering SaaS from scratch using AI-assisted development. It includes restaurant-specific digital menus, staff dashboards, real-time order tracking and role-based access.",
+      "tools": [
+        "Next.js",
+        "Supabase",
+        "PostgreSQL",
+        "Vercel"
       ],
-      "summary": "A workflow concept for classifying incoming requests, drafting replies and escalating ambiguous cases to a human."
+      "diagram": [
+        "Restaurant QR menu",
+        "Orders & live tracking",
+        "Staff dashboard"
+      ],
+      "featured": true
     },
     {
-      "title": "Document Intake",
-      "field": "Workflow automation",
-      "role": "Integration design",
-      "diagram": [
-        "Upload",
-        "Validate fields",
-        "Review queue"
+      "title": "AI Customer Support Agent",
+      "field": "AI agents",
+      "meta": "March – April 2026",
+      "summary": "A retrieval-augmented generation support workflow for context-aware responses.",
+      "tools": [
+        "n8n",
+        "Pinecone"
       ],
-      "summary": "A workflow concept that turns incoming documents into structured records and queues incomplete submissions for review."
+      "diagram": [
+        "Support question",
+        "Retrieve relevant context",
+        "Compose response"
+      ]
     },
     {
-      "title": "Knowledge Assistant",
-      "field": "Retrieval & evaluation",
-      "role": "Assistant design",
-      "diagram": [
-        "Question",
-        "Retrieve sources",
-        "Cited answer"
+      "title": "Multi-Source Tech News Pipeline",
+      "field": "Automation",
+      "meta": "September 2026",
+      "summary": "An automated pipeline for aggregating and processing technology news from multiple sources.",
+      "tools": [
+        "n8n",
+        "RSS",
+        "JavaScript",
+        "JSON"
       ],
-      "summary": "A retrieval concept that answers from an approved knowledge base and flags questions with insufficient source material."
+      "diagram": [
+        "RSS feeds",
+        "Aggregate and process",
+        "Structured news items"
+      ]
     },
     {
-      "title": "Approval Router",
-      "field": "Workflow automation",
-      "role": "Workflow design",
-      "diagram": [
-        "Request",
-        "Policy check",
-        "Approver queue"
+      "title": "AI Music Recommendation Agent",
+      "field": "AI agents",
+      "meta": "June – July 2026",
+      "summary": "An AI-powered music recommendation solution.",
+      "tools": [
+        "n8n",
+        "Ollama",
+        "PostgreSQL",
+        "Lovable"
       ],
-      "summary": "Routes requests to the right reviewer based on policy and records each decision."
+      "diagram": [
+        "Music preferences",
+        "Recommendation workflow",
+        "Suggested music"
+      ]
     },
     {
-      "title": "Support Handoff",
-      "field": "Agent orchestration",
-      "role": "Conversation design",
-      "diagram": [
-        "Conversation",
-        "Summarize context",
-        "Agent handoff"
+      "title": "Automated Event Registration and Follow-up System",
+      "field": "Automation",
+      "summary": "A workflow for form intake, conditional processing and email follow-ups.",
+      "tools": [
+        "Make.com",
+        "Tally",
+        "Airtable"
       ],
-      "summary": "Packages conversation context for a human reviewer when an assistant reaches its limits."
-    },
-    {
-      "title": "Answer Review Queue",
-      "field": "Retrieval & evaluation",
-      "role": "Evaluation design",
       "diagram": [
-        "Draft answer",
-        "Check evidence",
-        "Flag for review"
-      ],
-      "summary": "Collects low-confidence answers and their source passages for manual evaluation."
+        "Tally registration",
+        "Conditional processing",
+        "Email follow-up"
+      ]
     }
   ],
   "process": [
     [
-      "Map the workflow",
-      "Identify the trigger, the expected output and the decisions that need a human owner."
+      "Understand the problem",
+      "Clarify who needs the system, what should improve and which decisions require human judgment."
     ],
     [
-      "Define the boundaries",
-      "Specify permitted actions, approval points and escalation conditions."
+      "Design the system",
+      "Map the workflow, define boundaries and decide how data moves between components."
     ],
     [
-      "Build the smallest useful version",
-      "Connect the relevant tools and define clear rules for when the workflow should stop or escalate."
+      "Build and integrate",
+      "Implement the workflow and connect the required services."
     ],
     [
-      "Test the edge cases",
-      "Check ambiguous inputs, failed integrations and handoffs before expanding what the system can do."
+      "Test and validate",
+      "Check normal paths, edge cases and handoffs against the intended outcomes."
     ],
     [
-      "Observe and refine",
-      "Review failures and handoff quality before expanding coverage."
+      "Deploy and improve",
+      "Review the deployed workflow and refine it based on outcomes and feedback."
     ]
   ],
-  "experience": [],
+  "experience": [
+    {
+      "company": "Plaqad / BHM",
+      "title": "Intern — AI Product Testing & Quality Assurance",
+      "period": "October 2026 – Present",
+      "location": "Remote",
+      "details": [
+        "Conduct structured functional testing across AI products, covering onboarding, core functionality and user experience.",
+        "Completed 27 applicable Plaqad PA test cases, all passing in the documented testing cycle.",
+        "Report defects, recommend product improvements, verify fixes and document outcomes.",
+        "Produced nine product and platform demonstration videos in one reporting week.",
+        "Created additional demonstration videos for Plaqad Studio and Plaqad OS."
+      ]
+    }
+  ],
   "introTiming": {
     "first": 7600,
     "replay": 32400
   },
-  "skills": [
-    "Agent workflows",
-    "Retrieval",
-    "API integration",
-    "Evaluation",
-    "Human review"
+  "skills": {
+    "AI and Automation": [
+      "n8n",
+      "Make.com",
+      "RAG",
+      "LLM integration",
+      "Prompt engineering",
+      "Ollama",
+      "Airtable"
+    ],
+    "Software Development": [
+      "JavaScript",
+      "TypeScript",
+      "Python",
+      "React",
+      "Next.js",
+      "FastAPI",
+      "REST APIs",
+      "Webhooks",
+      "JSON"
+    ],
+    "Backend and Infrastructure": [
+      "PostgreSQL",
+      "SQL",
+      "Supabase",
+      "Pinecone",
+      "Git",
+      "GitHub",
+      "Vercel",
+      "DevOps fundamentals"
+    ],
+    "Quality Assurance": [
+      "Functional testing",
+      "Test case development",
+      "Bug reporting",
+      "Fix verification",
+      "Technical documentation"
+    ]
+  },
+  "about": [
+    "I am an Electronics and Computer Engineering undergraduate at Lagos State University with practical experience in AI agents, workflow automation, API integration and AI product testing.",
+    "I build database-driven applications and intelligent automation systems using low-code platforms, modern web technologies and AI-assisted development.",
+    "My interests include AI engineering, reliable backend systems, business process automation and DevOps. I enjoy turning real-world problems into practical technology solutions."
   ],
-  "about": "My focus is making AI workflows understandable, testable and easy for people to take over when a decision needs judgment.",
-  "quote": "A workflow should make the next decision clear."
+  "specializations": [
+    "AI Agents",
+    "Workflow Systems",
+    "Software Development"
+  ],
+  "linkedin": "https://www.linkedin.com/in/daniel-aledare-325221368",
+  "github": "https://github.com/eradelaleinad369-sudo",
+  "cv": "assets/Daniel_Aledare_CV.pdf",
+  "education": {
+    "school": "Lagos State University",
+    "degree": "Bachelor of Engineering — Electronics and Computer Engineering",
+    "period": "2024–2029 (expected)"
+  },
+  "training": [
+    "Prompt Engineering — Cognitive Class, July 2026.",
+    "Azure AI Fundamentals (AI-900) training — Digital Skills Nigeria, April 2026."
+  ]
 }

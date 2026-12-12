@@ -7,25 +7,46 @@ c = json.loads((root / 'portfolio-config.json').read_text())
 e = lambda value: escape(str(value), quote=True)
 name = ' '.join(c['name'])
 palette = ''.join(f'--{key}:{value};' for key, value in c['palette'].items())
+def chips(items):
+    return ''.join(f'<li>{e(item)}</li>' for item in items)
+
+
+def cv_link(classes=''):
+    if not c['cv']:
+        return ''
+    return f'<a class="{classes}" href="./{e(c["cv"])}" download="Daniel_Aledare_CV.pdf">Download CV ↓</a>'
+
+
 cards = []
 for index, project in enumerate(c['projects'], 1):
-    nodes = ''.join(f'<li>{e(node)}</li>' for node in project['diagram'])
-    cards.append(f"""<article class="card b" data-container data-category="{e(project['field'])}">
-      <div class="card-top"><span>DEMO / {index:02}</span><span>{e(project['field'])}</span></div>
-      <ol class="diagram b" data-effect="image" aria-label="Workflow">{nodes}</ol>
-      <h3><span class="card-number" aria-hidden="true">{index:02}</span>{e(project['title'])}</h3>
-      <p>{e(project['summary'])}</p>
-      <details><summary>Workflow notes</summary><p>Role illustrated: {e(project['role'])}. This is a conceptual demo.</p></details>
+    featured = ' flagship' if project.get('featured') else ''
+    meta = f'<p class="project-meta">{e(project["meta"])}</p>' if project.get('meta') else ''
+    cards.append(f"""<article class="card b{featured}" data-container data-category="{e(project['field'])}">
+      <div class="project-visual b" data-container>
+        <p class="card-top mono">Workflow illustration</p>
+        <ol class="diagram b" data-effect="image" aria-label="{e(project['title'])} workflow">{chips(project['diagram'])}</ol>
+      </div>
+      <div class="project-copy">
+        <p class="kicker mono">{e(project['field'])}</p>
+        <h3><span class="card-number" aria-hidden="true">{index:02}</span>{e(project['title'])}</h3>
+        {meta}<p>{e(project['summary'])}</p>
+        <ul class="skills project-tools" aria-label="Technologies">{chips(project['tools'])}</ul>
+      </div>
     </article>""")
-process = ''.join(f'<li><span class="mono">{i:02}</span><div><h3>{e(title)}</h3><p>{e(body)}</p></div></li>' for i, (title, body) in enumerate(c['process'], 1))
-experience = ''.join(f'<li>{e(item)}</li>' for item in c['experience'])
-experience = f'<section class="wrap section"><h2>Experience</h2><ul>{experience}</ul></section>' if experience else ''
-social = f'<a href="{e(c["instagram"])}">Instagram ↗</a>' if c['instagram'] else ''
+process = ''.join(f'<li class="b" data-container><details open><summary><span class="mono">{i:02}</span> {e(title)}</summary><p>{e(body)}</p></details></li>' for i, (title, body) in enumerate(c['process'], 1))
+experience = ''.join(f"""<li class="timeline-entry b" data-container>
+  <p class="kicker mono">{e(item['period'])} · {e(item['location'])}</p>
+  <h3>{e(item['company'])}</h3><p class="experience-title">{e(item['title'])}</p>
+  <ul class="experience-details">{chips(item['details'])}</ul>
+</li>""" for item in c['experience'])
+biography = ''.join(f'<p>{e(paragraph)}</p>' for paragraph in c['about'])
+education = c['education']
+specializations = ' <span aria-hidden="true">/</span> '.join(e(item) for item in c['specializations'])
 image = c['portrait'] or c['artwork']
 alt = f'Portrait of {name}' if c['portrait'] else 'Cobalt and cyan orbital filaments on a pale blue grid'
 label = name if c['portrait'] else 'Orbital study'
 letters = ''.join(f'<span class="b" data-effect="letter">{letter}</span>' for letter in 'PORTFOLIO')
-skills = ''.join(f'<li>{e(skill)}</li>' for skill in c['skills'])
+skills = ''.join(f'<article class="skill-card b" data-container><h3>{e(group)}</h3><ul class="skills">{chips(items)}</ul></article>' for group, items in c['skills'].items())
 categories = ['All', *dict.fromkeys(project['field'] for project in c['projects'])]
 filters = ''.join(f'<button type="button" aria-pressed="{str(index == 0).lower()}" data-filter="{e(category)}">{e(category)}</button>' for index, category in enumerate(categories))
 html = f'''<!doctype html>
@@ -70,16 +91,17 @@ html = f'''<!doctype html>
       <p class="script" data-build>Hello, I’m</p>
       <h1 id="hero-title"><span data-build>{e(c['name'][0])}</span><span data-build>{e(c['name'][1])}<b aria-hidden="true">.</b></span></h1>
       <p class="role" data-build>{e(c['role'])}</p>
+      <p class="specializations mono" data-build>{specializations}</p>
       <p class="intro" data-build>{e(c['intro'])}</p>
-      <div class="hero-actions" data-build><a class="button" href="mailto:{e(c['email'])}">Let’s talk <span class="arrow" aria-hidden="true">↗</span></a><a class="work-link" href="#work">Explore work <span aria-hidden="true">↓</span></a></div>
+      <div class="hero-actions"><a class="button" href="mailto:{e(c['email'])}">Let’s talk <span class="arrow" aria-hidden="true">↗</span></a><a class="work-link" href="#work">Explore work <span aria-hidden="true">↓</span></a>{cv_link("button cv-button")}</div>
     </div>
-    <figure class="hero-art" data-build="image">
-      <div class="art-frame"><img src="./{e(image)}" alt="{e(alt)}" width="900" height="900" fetchpriority="high"><span class="cross cross-tl" aria-hidden="true"></span><span class="cross cross-br" aria-hidden="true"></span></div>
+    <figure class="hero-art{' portrait-art' if c['portrait'] else ''}" data-build="image">
+      <div class="art-frame"><img src="./{e(image)}" alt="{e(alt)}" width="{640 if c['portrait'] else 900}" height="{800 if c['portrait'] else 900}" fetchpriority="high"><span class="cross cross-tl" aria-hidden="true"></span><span class="cross cross-br" aria-hidden="true"></span></div>
       <figcaption class="mono"><span>{e(label)}</span><span>✦</span></figcaption>
     </figure>
   </section>
   <section class="wrap section" id="work" aria-labelledby="work-title">
-    <div class="section-head"><div><p class="kicker mono">01 / Selected work</p><h2 id="work-title">Work that<br><span>speaks.</span></h2></div><p><span data-count="{len(c['projects'])}">{len(c['projects'])}</span> demo concepts for agentic systems, automation and retrieval.</p></div>
+    <div class="section-head"><div><p class="kicker mono">01 / Selected work</p><h2 id="work-title">Work that<br><span>speaks.</span></h2></div><p><span data-count="{len(c['projects'])}">{len(c['projects'])}</span> projects across AI agents, workflow automation and software.</p></div>
     <div class="filters" aria-label="Filter work" hidden>{filters}</div>
     <div class="projects">{''.join(cards)}</div>
   </section>
@@ -87,20 +109,34 @@ html = f'''<!doctype html>
     <p class="kicker mono">02 / About</p>
     <h2>Clear workflows.<br><span>Human judgment.</span></h2>
     <div class="about-grid">
-      <div><p>{e(c['about'])}</p><ul class="skills">{skills}</ul></div>
-      <blockquote><p>{e(c['quote'])}</p><cite class="script">{e(name)}</cite></blockquote>
+      <div class="biography">{biography}{cv_link("work-link")}</div>
+      <div class="education b" data-container>
+        <h3>Education</h3><p><strong>{e(education['school'])}</strong></p>
+        <p>{e(education['degree'])}</p><p>{e(education['period'])}</p>
+        <h3>Certificates &amp; training</h3><ul class="experience-details">{chips(c['training'])}</ul>
+      </div>
     </div>
+    <h3 class="skills-title">Technical skills</h3>
+    <div class="skill-grid">{skills}</div>
   </section>
-  {experience}
+  <section class="wrap section experience" id="experience">
+    <p class="kicker mono">03 / Experience</p>
+    <h2>Professional<br><span>experience.</span></h2>
+    <ol class="timeline">{experience}</ol>
+  </section>
   <section class="wrap section process" id="process">
-    <div><p class="kicker mono">03 / Process</p><h2>How I<br><span>build.</span></h2></div>
+    <div><p class="kicker mono">04 / Process</p><h2>How I<br><span>build.</span></h2></div>
     <ol>{process}</ol>
   </section>
   <section class="wrap section contact" id="contact">
-    <p class="kicker mono">04 / Contact / {e(c['location'])}</p>
+    <p class="kicker mono">05 / Contact / {e(c['location'])}</p>
     <h2>Let’s work<br><span>together.</span></h2>
-    <p>Reach out about engineering roles, automation projects or a call to discuss an idea.</p>
-    <div class="contact-actions"><a class="button" href="mailto:{e(c['email'])}">Email Daniel <span class="arrow" aria-hidden="true">↗</span></a><a href="{e(c['whatsapp'])}">WhatsApp <span class="arrow" aria-hidden="true">↗</span></a><a href="tel:{e(c['phone']['international'])}">{e(c['phone']['display'])}</a>{social}</div>
+    <p>I’m open to engineering roles, internships, freelance automation projects and technical collaborations.</p>
+    <div class="contact-actions">
+      <a class="button" href="mailto:{e(c['email'])}">Email Daniel <span class="arrow" aria-hidden="true">↗</span></a>
+      <a href="{e(c['linkedin'])}">LinkedIn <span class="arrow" aria-hidden="true">↗</span></a>
+      <a href="{e(c['github'])}">GitHub <span class="arrow" aria-hidden="true">↗</span></a>
+    </div>
   </section>
 </main>
 <footer class="wrap footer"><span>{e(name)} · {e(c['site'])}</span><a href="#top">Back to top ↑</a><strong class="footer-wordmark" aria-hidden="true">{e(c['name'][1])}</strong></footer>
