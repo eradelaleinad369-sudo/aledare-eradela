@@ -236,3 +236,25 @@ body{position:relative}
 .contact-actions .label-icon{width:18px;height:18px}
 .contact-actions .button .label-icon{box-sizing:content-box;padding:2px;background:var(--white);border-radius:3px}
 .contact-actions>a:not(.button){display:inline-flex;align-items:center;gap:6px}
+
+/* Services, résumé and inquiry */
+.project-filters{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;margin-bottom:18px}
+.project-filters .filters{margin:0}
+.tool-filter{display:flex;align-items:center;gap:8px;font-size:.84rem}
+.tool-filter select,.inquiry-form input,.inquiry-form textarea{color:var(--ink);background:var(--white);border:1px solid var(--accent-border);border-radius:4px;padding:8px 10px;font:inherit}
+.filter-status:empty{display:none}
+.filter-status{width:100%;font-size:.9rem}
+.service-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:30px}
+.service-icon{display:block;margin-bottom:12px}
+.service-grid p{margin:8px 0 14px}
+.service-grid a,.resume-actions .work-link{color:var(--accent);font-weight:700}
+.resume-actions,.footer-nav{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px}
+.resume-preview{margin-top:24px}
+.resume-preview iframe{display:block;width:100%;height:min(70vh,700px);border:1px solid var(--line);margin-top:12px;background:var(--white)}
+.inquiry-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;max-width:690px;margin-top:24px}
+.inquiry-form label{display:grid;gap:5px;font-size:.875rem;font-weight:700}
+.inquiry-form input,.inquiry-form textarea{width:100%;font-weight:400}
+.inquiry-form textarea{resize:vertical}
+.inquiry-wide{grid-column:1/-1}
+@media(max-width:950px){.header .nav-extended{display:none}}
+@media(max-width:700px){.service-grid,.inquiry-form{grid-template-columns:1fr}}

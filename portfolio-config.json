@@ -207,5 +207,25 @@
   "training": [
     "Prompt Engineering — Cognitive Class, July 2026.",
     "Azure AI Fundamentals (AI-900) training — Digital Skills Nigeria, April 2026."
+  ],
+  "services": [
+    {
+      "title": "AI agents",
+      "description": "Build assistants that retrieve relevant information and hand off decisions that need human judgment.",
+      "project": "AI Customer Support Agent",
+      "icon": "search.svg"
+    },
+    {
+      "title": "Workflow automation",
+      "description": "Connect forms, APIs and data sources to automate intake, routing and follow-ups.",
+      "project": "Automated Event Registration and Follow-up System",
+      "icon": "network.svg"
+    },
+    {
+      "title": "Software development",
+      "description": "Build database-backed applications with role-based access, dashboards and real-time updates.",
+      "project": "Menu-Wave",
+      "icon": "terminal.svg"
+    }
   ]
 }

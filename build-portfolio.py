@@ -46,10 +46,11 @@ def cv_link(classes=''):
 
 
 cards = []
+project_ids = {project['title']: 'project-' + '-'.join(project['title'].lower().split()) for project in c['projects']}
 for index, project in enumerate(c['projects'], 1):
     featured = ' flagship' if project.get('featured') else ''
     meta = f'<p class="project-meta">{e(project["meta"])}</p>' if project.get('meta') else ''
-    cards.append(f"""<article class="card b{featured}" data-container data-category="{e(project['field'])}">
+    cards.append(f"""<article class="card b{featured}" id="{e(project_ids[project['title']])}" data-container data-category="{e(project['field'])}">
       <div class="project-visual b" data-container>
         <p class="card-top mono">Workflow illustration</p>
         <ol class="diagram b" data-effect="image" aria-label="{e(project['title'])} workflow">{chips(project['diagram'])}</ol>
@@ -77,6 +78,13 @@ letters = ''.join(f'<span class="b" data-effect="letter">{letter}</span>' for le
 skills = ''.join(f'<article class="skill-card b" data-container><h3>{e(group)}</h3><ul class="skills">{technology_chips(items)}</ul></article>' for group, items in c['skills'].items())
 categories = ['All', *dict.fromkeys(project['field'] for project in c['projects'])]
 filters = ''.join(f'<button type="button" aria-pressed="{str(index == 0).lower()}" data-filter="{e(category)}">{e(category)}</button>' for index, category in enumerate(categories))
+tools = sorted({tool for project in c['projects'] for tool in project['tools']}, key=str.casefold)
+tool_options = ''.join(f'<option>{e(tool)}</option>' for tool in tools)
+services = ''.join(f"""<article class="skill-card b" data-container>
+  <img class="service-icon" src="./assets/icons/{e(item['icon'])}" width="24" height="24" alt="">
+  <h3>{e(item['title'])}</h3><p>{e(item['description'])}</p>
+  <a class="work-link" href="#{e(project_ids[item['project']])}">See related project <span aria-hidden="true">↗</span></a>
+</article>""" for item in c['services'])
 html = f'''<!doctype html>
 <html lang="en">
 <head>
@@ -109,7 +117,7 @@ html = f'''<!doctype html>
 <a class="skip-link" href="#main">Skip to content</a>
 <header class="header"><div class="wrap header-inner">
   <a class="brand" href="#top"><span class="dot" aria-hidden="true"></span>{e(c['site'])}</a>
-  <nav aria-label="Main"><a href="#work">Work</a><a href="#about">About</a><a href="#process">Process</a><a href="#contact">Contact</a></nav><a class="button header-cta" href="mailto:{e(c['email'])}">Let’s talk <span class="arrow" aria-hidden="true">↗</span></a>
+  <nav aria-label="Main"><a href="#work">Work</a><a href="#about">About</a><a class="nav-extended" href="#services">Services</a><a class="nav-extended" href="#resume">CV</a><a href="#process">Process</a><a href="#contact">Contact</a></nav><a class="button header-cta" href="mailto:{e(c['email'])}">Let’s talk <span class="arrow" aria-hidden="true">↗</span></a>
 </div></header>
 <main id="main" tabindex="-1">
   <section class="wrap hero" aria-labelledby="hero-title">
@@ -130,7 +138,11 @@ html = f'''<!doctype html>
   </section>
   <section class="wrap section" id="work" aria-labelledby="work-title">
     <div class="section-head"><div><p class="kicker mono">01 / Selected work</p><h2 id="work-title">Work that<br><span>speaks.</span></h2></div><p><span data-count="{len(c['projects'])}">{len(c['projects'])}</span> projects across AI agents, workflow automation and software.</p></div>
-    <div class="filters" aria-label="Filter work" hidden>{filters}</div>
+    <div class="project-filters" hidden>
+      <div class="filters" role="group" aria-label="Filter by project type">{filters}</div>
+      <div class="tool-filter"><label for="tool-filter">Technology</label> <select id="tool-filter"><option value="">All tools</option>{tool_options}</select></div>
+      <p class="filter-status" id="filter-status" role="status"></p>
+    </div>
     <div class="projects">{''.join(cards)}</div>
   </section>
   <section class="wrap section about" id="about">
@@ -147,10 +159,25 @@ html = f'''<!doctype html>
     <h3 class="skills-title">Technical skills</h3>
     <div class="skill-grid">{skills}</div>
   </section>
+  <section class="wrap section services" id="services">
+    <h2>How I can <span>help.</span></h2>
+    <div class="service-grid">{services}</div>
+  </section>
   <section class="wrap section experience" id="experience">
     <p class="kicker mono">03 / Experience</p>
     <h2>Professional<br><span>experience.</span></h2>
     <ol class="timeline">{experience}</ol>
+  </section>
+  <section class="wrap section resume" id="resume">
+    <div class="section-head"><h2>Résumé<span>.</span></h2><p>Experience, education and technical skills in one PDF.</p></div>
+    <div class="resume-actions">
+      {cv_link("button")}
+      <a class="work-link" href="./{e(c['cv'])}" target="_blank" rel="noopener">Open PDF <span aria-hidden="true">↗</span></a>
+    </div>
+    <details class="resume-preview" hidden>
+      <summary>Preview CV</summary>
+      <iframe title="Daniel Aledare’s CV" data-src="./{e(c['cv'])}"></iframe>
+    </details>
   </section>
   <section class="wrap section process" id="process">
     <div><p class="kicker mono">04 / Process</p><h2>How I<br><span>build.</span></h2></div>
@@ -165,9 +192,17 @@ html = f'''<!doctype html>
       <a href="{e(c['linkedin'])}">{labelled_icon("LinkedIn")} <span class="arrow" aria-hidden="true">↗</span></a>
       <a href="{e(c['github'])}">{labelled_icon("GitHub")} <span class="arrow" aria-hidden="true">↗</span></a>
     </div>
+    <form class="inquiry-form b" data-container data-email="{e(c['email'])}" hidden>
+      <label>Name<input name="name" autocomplete="name" required maxlength="120"></label>
+      <label>Your email<input name="email" type="email" autocomplete="email" required maxlength="254"></label>
+      <label class="inquiry-wide">Subject<input name="subject" required maxlength="160"></label>
+      <label class="inquiry-wide">Message<textarea name="message" rows="5" maxlength="2000" required></textarea></label>
+      <div class="inquiry-wide"><button class="button" type="submit">Open email draft</button></div>
+    </form>
   </section>
 </main>
-<footer class="wrap footer"><span>{e(name)} · {e(c['site'])}</span><a href="#top">Back to top ↑</a><strong class="footer-wordmark" aria-hidden="true">{e(c['name'][1])}</strong></footer>
+<footer class="wrap footer"><span>{e(name)} · {e(c['site'])}</span>
+  <nav class="footer-nav" aria-label="Footer"><a href="#work">Work</a><a href="#services">Services</a><a href="#experience">Experience</a><a href="#resume">CV</a><a href="#contact">Contact</a></nav><a href="#top">Back to top ↑</a><strong class="footer-wordmark" aria-hidden="true">{e(c['name'][1])}</strong></footer>
 <aside class="showbar mono" aria-label="Build simulation controls" hidden>
   <div class="show-status"><div id="agent-swatches" aria-hidden="true"></div><span id="simulation">Build simulation</span></div>
   <div class="show-controls" aria-describedby="simulation-description">

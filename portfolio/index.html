@@ -30,7 +30,7 @@
 <a class="skip-link" href="#main">Skip to content</a>
 <header class="header"><div class="wrap header-inner">
   <a class="brand" href="#top"><span class="dot" aria-hidden="true"></span>Aledare | Eradela</a>
-  <nav aria-label="Main"><a href="#work">Work</a><a href="#about">About</a><a href="#process">Process</a><a href="#contact">Contact</a></nav><a class="button header-cta" href="mailto:danieleradela369@gmail.com">Let’s talk <span class="arrow" aria-hidden="true">↗</span></a>
+  <nav aria-label="Main"><a href="#work">Work</a><a href="#about">About</a><a class="nav-extended" href="#services">Services</a><a class="nav-extended" href="#resume">CV</a><a href="#process">Process</a><a href="#contact">Contact</a></nav><a class="button header-cta" href="mailto:danieleradela369@gmail.com">Let’s talk <span class="arrow" aria-hidden="true">↗</span></a>
 </div></header>
 <main id="main" tabindex="-1">
   <section class="wrap hero" aria-labelledby="hero-title">
@@ -51,8 +51,12 @@
   </section>
   <section class="wrap section" id="work" aria-labelledby="work-title">
     <div class="section-head"><div><p class="kicker mono">01 / Selected work</p><h2 id="work-title">Work that<br><span>speaks.</span></h2></div><p><span data-count="5">5</span> projects across AI agents, workflow automation and software.</p></div>
-    <div class="filters" aria-label="Filter work" hidden><button type="button" aria-pressed="true" data-filter="All">All</button><button type="button" aria-pressed="false" data-filter="Software">Software</button><button type="button" aria-pressed="false" data-filter="AI agents">AI agents</button><button type="button" aria-pressed="false" data-filter="Automation">Automation</button></div>
-    <div class="projects"><article class="card b flagship" data-container data-category="Software">
+    <div class="project-filters" hidden>
+      <div class="filters" role="group" aria-label="Filter by project type"><button type="button" aria-pressed="true" data-filter="All">All</button><button type="button" aria-pressed="false" data-filter="Software">Software</button><button type="button" aria-pressed="false" data-filter="AI agents">AI agents</button><button type="button" aria-pressed="false" data-filter="Automation">Automation</button></div>
+      <div class="tool-filter"><label for="tool-filter">Technology</label> <select id="tool-filter"><option value="">All tools</option><option>Airtable</option><option>JavaScript</option><option>JSON</option><option>Lovable</option><option>Make.com</option><option>n8n</option><option>Next.js</option><option>Ollama</option><option>Pinecone</option><option>PostgreSQL</option><option>RSS</option><option>Supabase</option><option>Tally</option><option>Vercel</option></select></div>
+      <p class="filter-status" id="filter-status" role="status"></p>
+    </div>
+    <div class="projects"><article class="card b flagship" id="project-menu-wave" data-container data-category="Software">
       <div class="project-visual b" data-container>
         <p class="card-top mono">Workflow illustration</p>
         <ol class="diagram b" data-effect="image" aria-label="Menu-Wave workflow"><li>Restaurant QR menu</li><li>Orders &amp; live tracking</li><li>Staff dashboard</li></ol>
@@ -63,7 +67,7 @@
         <p class="project-meta">Independent Developer</p><p>I built a multi-tenant QR restaurant ordering SaaS from scratch using AI-assisted development. It includes restaurant-specific digital menus, staff dashboards, real-time order tracking and role-based access.</p>
         <ul class="skills project-tools" aria-label="Technologies"><li><span class="icon-label"><img class="label-icon" src="./assets/icons/nextdotjs.svg" width="16" height="16" alt=""> Next.js</span></li><li><span class="icon-label"><img class="label-icon" src="./assets/icons/supabase.svg" width="16" height="16" alt=""> Supabase</span></li><li><span class="icon-label"><img class="label-icon" src="./assets/icons/postgresql.svg" width="16" height="16" alt=""> PostgreSQL</span></li><li><span class="icon-label"><img class="label-icon" src="./assets/icons/vercel.svg" width="16" height="16" alt=""> Vercel</span></li></ul>
       </div>
-    </article><article class="card b" data-container data-category="AI agents">
+    </article><article class="card b" id="project-ai-customer-support-agent" data-container data-category="AI agents">
       <div class="project-visual b" data-container>
         <p class="card-top mono">Workflow illustration</p>
         <ol class="diagram b" data-effect="image" aria-label="AI Customer Support Agent workflow"><li>Support question</li><li>Retrieve relevant context</li><li>Compose response</li></ol>
@@ -74,7 +78,7 @@
         <p class="project-meta">March – April 2026</p><p>A retrieval-augmented generation support workflow for context-aware responses.</p>
         <ul class="skills project-tools" aria-label="Technologies"><li><span class="icon-label"><img class="label-icon" src="./assets/icons/n8n.svg" width="16" height="16" alt=""> n8n</span></li><li><span class="icon-label"><img class="label-icon" src="./assets/icons/pinecone.png" width="16" height="16" alt=""> Pinecone</span></li></ul>
       </div>
-    </article><article class="card b" data-container data-category="Automation">
+    </article><article class="card b" id="project-multi-source-tech-news-pipeline" data-container data-category="Automation">
       <div class="project-visual b" data-container>
         <p class="card-top mono">Workflow illustration</p>
         <ol class="diagram b" data-effect="image" aria-label="Multi-Source Tech News Pipeline workflow"><li>RSS feeds</li><li>Aggregate and process</li><li>Structured news items</li></ol>
@@ -85,7 +89,7 @@
         <p class="project-meta">September 2026</p><p>An automated pipeline for aggregating and processing technology news from multiple sources.</p>
         <ul class="skills project-tools" aria-label="Technologies"><li><span class="icon-label"><img class="label-icon" src="./assets/icons/n8n.svg" width="16" height="16" alt=""> n8n</span></li><li><span class="icon-label"><img class="label-icon" src="./assets/icons/rss.svg" width="16" height="16" alt=""> RSS</span></li><li><span class="icon-label"><img class="label-icon" src="./assets/icons/javascript.svg" width="16" height="16" alt=""> JavaScript</span></li><li><span class="icon-label"><img class="label-icon" src="./assets/icons/json.svg" width="16" height="16" alt=""> JSON</span></li></ul>
       </div>
-    </article><article class="card b" data-container data-category="AI agents">
+    </article><article class="card b" id="project-ai-music-recommendation-agent" data-container data-category="AI agents">
       <div class="project-visual b" data-container>
         <p class="card-top mono">Workflow illustration</p>
         <ol class="diagram b" data-effect="image" aria-label="AI Music Recommendation Agent workflow"><li>Music preferences</li><li>Recommendation workflow</li><li>Suggested music</li></ol>
@@ -96,7 +100,7 @@
         <p class="project-meta">June – July 2026</p><p>An AI-powered music recommendation solution.</p>
         <ul class="skills project-tools" aria-label="Technologies"><li><span class="icon-label"><img class="label-icon" src="./assets/icons/n8n.svg" width="16" height="16" alt=""> n8n</span></li><li><span class="icon-label"><img class="label-icon" src="./assets/icons/ollama.svg" width="16" height="16" alt=""> Ollama</span></li><li><span class="icon-label"><img class="label-icon" src="./assets/icons/postgresql.svg" width="16" height="16" alt=""> PostgreSQL</span></li><li><span class="icon-label"><img class="label-icon" src="./assets/icons/lovable.svg" width="16" height="16" alt=""> Lovable</span></li></ul>
       </div>
-    </article><article class="card b" data-container data-category="Automation">
+    </article><article class="card b" id="project-automated-event-registration-and-follow-up-system" data-container data-category="Automation">
       <div class="project-visual b" data-container>
         <p class="card-top mono">Workflow illustration</p>
         <ol class="diagram b" data-effect="image" aria-label="Automated Event Registration and Follow-up System workflow"><li>Tally registration</li><li>Conditional processing</li><li>Email follow-up</li></ol>
@@ -123,6 +127,22 @@
     <h3 class="skills-title">Technical skills</h3>
     <div class="skill-grid"><article class="skill-card b" data-container><h3>AI and Automation</h3><ul class="skills"><li><span class="icon-label"><img class="label-icon" src="./assets/icons/n8n.svg" width="16" height="16" alt=""> n8n</span></li><li><span class="icon-label"><img class="label-icon" src="./assets/icons/make.svg" width="16" height="16" alt=""> Make.com</span></li><li><span class="icon-label"><img class="label-icon" src="./assets/icons/search.svg" width="16" height="16" alt=""> RAG</span></li><li><span class="icon-label"><img class="label-icon" src="./assets/icons/spark.svg" width="16" height="16" alt=""> LLM integration</span></li><li><span class="icon-label"><img class="label-icon" src="./assets/icons/terminal.svg" width="16" height="16" alt=""> Prompt engineering</span></li><li><span class="icon-label"><img class="label-icon" src="./assets/icons/ollama.svg" width="16" height="16" alt=""> Ollama</span></li><li><span class="icon-label"><img class="label-icon" src="./assets/icons/airtable.svg" width="16" height="16" alt=""> Airtable</span></li></ul></article><article class="skill-card b" data-container><h3>Software Development</h3><ul class="skills"><li><span class="icon-label"><img class="label-icon" src="./assets/icons/javascript.svg" width="16" height="16" alt=""> JavaScript</span></li><li><span class="icon-label"><img class="label-icon" src="./assets/icons/typescript.svg" width="16" height="16" alt=""> TypeScript</span></li><li><span class="icon-label"><img class="label-icon" src="./assets/icons/python.svg" width="16" height="16" alt=""> Python</span></li><li><span class="icon-label"><img class="label-icon" src="./assets/icons/react.svg" width="16" height="16" alt=""> React</span></li><li><span class="icon-label"><img class="label-icon" src="./assets/icons/nextdotjs.svg" width="16" height="16" alt=""> Next.js</span></li><li><span class="icon-label"><img class="label-icon" src="./assets/icons/fastapi.svg" width="16" height="16" alt=""> FastAPI</span></li><li><span class="icon-label"><img class="label-icon" src="./assets/icons/network.svg" width="16" height="16" alt=""> REST APIs</span></li><li><span class="icon-label"><img class="label-icon" src="./assets/icons/network.svg" width="16" height="16" alt=""> Webhooks</span></li><li><span class="icon-label"><img class="label-icon" src="./assets/icons/json.svg" width="16" height="16" alt=""> JSON</span></li></ul></article><article class="skill-card b" data-container><h3>Backend and Infrastructure</h3><ul class="skills"><li><span class="icon-label"><img class="label-icon" src="./assets/icons/postgresql.svg" width="16" height="16" alt=""> PostgreSQL</span></li><li><span class="icon-label"><img class="label-icon" src="./assets/icons/database.svg" width="16" height="16" alt=""> SQL</span></li><li><span class="icon-label"><img class="label-icon" src="./assets/icons/supabase.svg" width="16" height="16" alt=""> Supabase</span></li><li><span class="icon-label"><img class="label-icon" src="./assets/icons/pinecone.png" width="16" height="16" alt=""> Pinecone</span></li><li><span class="icon-label"><img class="label-icon" src="./assets/icons/git.svg" width="16" height="16" alt=""> Git</span></li><li><span class="icon-label"><img class="label-icon" src="./assets/icons/github.svg" width="16" height="16" alt=""> GitHub</span></li><li><span class="icon-label"><img class="label-icon" src="./assets/icons/vercel.svg" width="16" height="16" alt=""> Vercel</span></li><li><span class="icon-label"><img class="label-icon" src="./assets/icons/network.svg" width="16" height="16" alt=""> DevOps fundamentals</span></li></ul></article><article class="skill-card b" data-container><h3>Quality Assurance</h3><ul class="skills"><li><span class="icon-label"><img class="label-icon" src="./assets/icons/checklist.svg" width="16" height="16" alt=""> Functional testing</span></li><li><span class="icon-label"><img class="label-icon" src="./assets/icons/checklist.svg" width="16" height="16" alt=""> Test case development</span></li><li><span class="icon-label"><img class="label-icon" src="./assets/icons/bug.svg" width="16" height="16" alt=""> Bug reporting</span></li><li><span class="icon-label"><img class="label-icon" src="./assets/icons/checklist.svg" width="16" height="16" alt=""> Fix verification</span></li><li><span class="icon-label"><img class="label-icon" src="./assets/icons/document.svg" width="16" height="16" alt=""> Technical documentation</span></li></ul></article></div>
   </section>
+  <section class="wrap section services" id="services">
+    <h2>How I can <span>help.</span></h2>
+    <div class="service-grid"><article class="skill-card b" data-container>
+  <img class="service-icon" src="./assets/icons/search.svg" width="24" height="24" alt="">
+  <h3>AI agents</h3><p>Build assistants that retrieve relevant information and hand off decisions that need human judgment.</p>
+  <a class="work-link" href="#project-ai-customer-support-agent">See related project <span aria-hidden="true">↗</span></a>
+</article><article class="skill-card b" data-container>
+  <img class="service-icon" src="./assets/icons/network.svg" width="24" height="24" alt="">
+  <h3>Workflow automation</h3><p>Connect forms, APIs and data sources to automate intake, routing and follow-ups.</p>
+  <a class="work-link" href="#project-automated-event-registration-and-follow-up-system">See related project <span aria-hidden="true">↗</span></a>
+</article><article class="skill-card b" data-container>
+  <img class="service-icon" src="./assets/icons/terminal.svg" width="24" height="24" alt="">
+  <h3>Software development</h3><p>Build database-backed applications with role-based access, dashboards and real-time updates.</p>
+  <a class="work-link" href="#project-menu-wave">See related project <span aria-hidden="true">↗</span></a>
+</article></div>
+  </section>
   <section class="wrap section experience" id="experience">
     <p class="kicker mono">03 / Experience</p>
     <h2>Professional<br><span>experience.</span></h2>
@@ -131,6 +151,17 @@
   <h3>Plaqad / BHM</h3><p class="experience-title">Intern — AI Product Testing &amp; Quality Assurance</p>
   <ul class="experience-details"><li>Conduct structured functional testing across AI products, covering onboarding, core functionality and user experience.</li><li>Completed 27 applicable Plaqad PA test cases, all passing in the documented testing cycle.</li><li>Report defects, recommend product improvements, verify fixes and document outcomes.</li><li>Produced nine product and platform demonstration videos in one reporting week.</li><li>Created additional demonstration videos for Plaqad Studio and Plaqad OS.</li></ul>
 </li></ol>
+  </section>
+  <section class="wrap section resume" id="resume">
+    <div class="section-head"><h2>Résumé<span>.</span></h2><p>Experience, education and technical skills in one PDF.</p></div>
+    <div class="resume-actions">
+      <a class="button" href="./assets/Daniel_Aledare_CV.pdf" download="Daniel_Aledare_CV.pdf">Download CV ↓</a>
+      <a class="work-link" href="./assets/Daniel_Aledare_CV.pdf" target="_blank" rel="noopener">Open PDF <span aria-hidden="true">↗</span></a>
+    </div>
+    <details class="resume-preview" hidden>
+      <summary>Preview CV</summary>
+      <iframe title="Daniel Aledare’s CV" data-src="./assets/Daniel_Aledare_CV.pdf"></iframe>
+    </details>
   </section>
   <section class="wrap section process" id="process">
     <div><p class="kicker mono">04 / Process</p><h2>How I<br><span>build.</span></h2></div>
@@ -145,9 +176,17 @@
       <a href="https://www.linkedin.com/in/daniel-aledare-325221368"><span class="icon-label"><img class="label-icon" src="./assets/icons/linkedin.svg" width="16" height="16" alt=""> LinkedIn</span> <span class="arrow" aria-hidden="true">↗</span></a>
       <a href="https://github.com/eradelaleinad369-sudo"><span class="icon-label"><img class="label-icon" src="./assets/icons/github.svg" width="16" height="16" alt=""> GitHub</span> <span class="arrow" aria-hidden="true">↗</span></a>
     </div>
+    <form class="inquiry-form b" data-container data-email="danieleradela369@gmail.com" hidden>
+      <label>Name<input name="name" autocomplete="name" required maxlength="120"></label>
+      <label>Your email<input name="email" type="email" autocomplete="email" required maxlength="254"></label>
+      <label class="inquiry-wide">Subject<input name="subject" required maxlength="160"></label>
+      <label class="inquiry-wide">Message<textarea name="message" rows="5" maxlength="2000" required></textarea></label>
+      <div class="inquiry-wide"><button class="button" type="submit">Open email draft</button></div>
+    </form>
   </section>
 </main>
-<footer class="wrap footer"><span>Daniel Aledare · Aledare | Eradela</span><a href="#top">Back to top ↑</a><strong class="footer-wordmark" aria-hidden="true">Aledare</strong></footer>
+<footer class="wrap footer"><span>Daniel Aledare · Aledare | Eradela</span>
+  <nav class="footer-nav" aria-label="Footer"><a href="#work">Work</a><a href="#services">Services</a><a href="#experience">Experience</a><a href="#resume">CV</a><a href="#contact">Contact</a></nav><a href="#top">Back to top ↑</a><strong class="footer-wordmark" aria-hidden="true">Aledare</strong></footer>
 <aside class="showbar mono" aria-label="Build simulation controls" hidden>
   <div class="show-status"><div id="agent-swatches" aria-hidden="true"></div><span id="simulation">Build simulation</span></div>
   <div class="show-controls" aria-describedby="simulation-description">

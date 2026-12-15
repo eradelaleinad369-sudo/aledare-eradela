@@ -11,7 +11,13 @@
   const replay = $('#replay');
   const tour = $('#tour');
   const speed = $('#speed');
-  const filters = $('.filters');
+  const filters = $('.project-filters');
+  const toolFilter = $('#tool-filter');
+  const filterStatus = $('#filter-status');
+  const projectCards = [...document.querySelectorAll('.projects .card')];
+  const projectTools = new Map(projectCards.map((card) => [
+    card, new Set([...card.querySelectorAll('.project-tools li')].map((tool) => tool.textContent.trim()))
+  ]));
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const mobile = matchMedia('(max-width: 700px)');
   const palette = ['#ff737c', '#86dcf8', '#aadf91', '#ffc577', '#d9a9ff', '#80ebcf'];
@@ -20,9 +26,11 @@
     ['.hero-backdrop', .034, .112],
     ['.hero', .106, .205],
     ['#work', .246, .51],
-    ['#about', .53, .64],
-    ['#experience', .65, .69],
-    ['#process', .70, .765],
+    ['#about', .522, .615],
+    ['#services', .625, .655],
+    ['#experience', .665, .705],
+    ['#resume', .715, .74],
+    ['#process', .75, .782],
     ['#contact', .786, .854],
     ['footer', .865, .878]
   ];
@@ -33,21 +41,51 @@
   const create = (tag, className) => Object.assign(document.createElement(tag), { className });
   let run;
 
-  function setFilter(value) {
-    for (const button of filters.querySelectorAll('button')) {
-      button.setAttribute('aria-pressed', String(button.dataset.filter === value));
+  function setFilter(category, tool = toolFilter.value) {
+    toolFilter.value = tool;
+    for (const button of filters.querySelectorAll('[data-filter]')) {
+      button.setAttribute('aria-pressed', String(button.dataset.filter === category));
     }
-    for (const card of document.querySelectorAll('.card')) {
-      card.hidden = value !== 'All' && card.dataset.category !== value;
+    let visible = 0;
+    for (const card of projectCards) {
+      const categoryMatches = category === 'All' || card.dataset.category === category;
+      card.hidden = !(categoryMatches && (!tool || projectTools.get(card).has(tool)));
+      if (!card.hidden) visible++;
     }
+    filterStatus.textContent = visible === 0 ? 'No projects match these filters.' : '';
   }
 
   filters.hidden = false;
   filters.addEventListener('click', (event) => {
     const button = event.target.closest('[data-filter]');
-    if (!button) return;
-    finish();
-    setFilter(button.dataset.filter);
+    if (button) setFilter(button.dataset.filter);
+  });
+
+  toolFilter.addEventListener('change', () => {
+    setFilter(filters.querySelector('[aria-pressed="true"]').dataset.filter);
+  });
+
+  for (const link of document.querySelectorAll('#services a[href^="#project-"]')) {
+    link.addEventListener('click', () => setFilter('All', ''));
+  }
+
+  const cvPreview = $('.resume-preview');
+  cvPreview.hidden = false;
+  cvPreview.addEventListener('toggle', () => {
+    const frame = cvPreview.querySelector('iframe');
+    if (cvPreview.open && !frame.hasAttribute('src')) frame.src = frame.dataset.src;
+  });
+
+  const inquiry = $('.inquiry-form');
+  inquiry.hidden = false;
+  inquiry.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const fields = new FormData(inquiry);
+    const subject = encodeURIComponent(fields.get('subject').trim());
+    const body = encodeURIComponent([
+      fields.get('message').trim(), '', fields.get('name').trim(), fields.get('email').trim()
+    ].join('\r\n'));
+    window.location.href = `mailto:${inquiry.dataset.email}?subject=${subject}&body=${body}`;
   });
 
   const nav = [...document.querySelectorAll('.header nav a')];
@@ -62,7 +100,7 @@
   }
 
   function measure() {
-    const selector = '.header,.b,[data-build],main h2,main h3,main p,main a,main img,main video,main summary,main li,main button,.header a,footer a,.footer-wordmark';
+    const selector = '.header,.b,[data-build],main h2,main h3,main p,main a,main img,main video,main summary,main li,main button,main label,main select,.header a,footer a,.footer-wordmark';
     return [...document.querySelectorAll(selector)]
       .filter((item) => !hasAtomicAncestor(item, selector))
       .map((item, order) => {
@@ -360,7 +398,7 @@
     if (bypass || run || (motion.matches && !optedIn)) return;
     watchCount.disconnect();
     resetCount();
-    setFilter('All');
+    setFilter('All', '');
     window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
     const layers = measure();
     const duration = Number(document.body.dataset[extended ? 'replay' : 'first']);
